@@ -105,9 +105,7 @@ const name=document.getElementById('custName').value.trim(),phone=document.getEl
 if(!name||!address||phone.length<10){alert('பெயர், சரியான மொபைல் எண், முகவரி நிரப்பவும்.');return}
 let items=products.filter(p=>cart[p.id]).map(p=>({name:p.name,qty:cart[p.id],price:p.price}));
 if(!items.length){alert('Cart காலியாக உள்ளது.');return}
-const waWindow=window.open('about:blank','_blank');
-if(!waWindow){alert('WhatsApp திறக்க Popup அனுமதி தேவை. Browser Settings-ல் Pop-ups அனுமதித்து மீண்டும் முயற்சிக்கவும்.');return}
-let amount=total()+fee,id=Date.now().toString().slice(-7);
+const waWindow={location:{set href(url){window.location.href=url;}},close:()=>{}};
 let order={id,name,phone,address,payment,total:amount,items,status:payment==='COD'?'COD – உறுதிப்படுத்தப்பட வேண்டியது':'UPI – பணம் சரிபார்க்கப்பட வேண்டியது',created:new Date().toLocaleString('ta-IN')};
 const {error}=await db.from('orders').insert({id,customer_name:name,phone,address,payment,total:amount,items,status:order.status});
 if(error){waWindow.close();alert('ஆர்டர் Database-ல் சேமிக்கப்படவில்லை: '+error.message);return}
