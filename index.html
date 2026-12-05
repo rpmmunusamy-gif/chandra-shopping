@@ -175,10 +175,23 @@ ${itemLines}
 மொத்தம்: ₹${amount.toFixed(2)}
 Payment: ${payment==='COD'?'Cash on Delivery':'UPI'}
 நேரம்: ${order.created}`;
-  
   const waUrl='https://wa.me/919092441355?text='+encodeURIComponent(waMessage);
-alert('ஆர்டர் பதிவு செய்யப்பட்டது. WhatsApp திறக்க OK அழுத்தவும்.');
-window.location.href=waUrl;
+
+alert('ஆர்டர் பதிவு செய்யப்பட்டது.');
+
+const result=document.createElement('div');
+result.className='panel';
+result.innerHTML='<h3>ஆர்டர் பதிவு வெற்றி!</h3><p>WhatsApp மூலம் ஆர்டரை அனுப்ப கீழே உள்ள பொத்தானை அழுத்தவும்.</p>';
+
+const link=document.createElement('a');
+link.href=waUrl;
+link.target='_blank';
+link.rel='noopener';
+link.textContent='WhatsApp-ல் ஆர்டர் அனுப்பு';
+link.style.cssText='display:block;background:#176b45;color:white;padding:14px;text-align:center;border-radius:10px;text-decoration:none;font-weight:bold';
+
+result.appendChild(link);
+document.getElementById('cart').appendChild(result);
 };
 function setAdminState(session){adminSession=session;const logged=!!session;document.getElementById('adminArea').classList.toggle('hidden',!logged);document.getElementById('adminLogout').classList.toggle('hidden',!logged);document.getElementById('adminLogin').classList.toggle('hidden',logged);document.getElementById('adminEmail').classList.toggle('hidden',logged);document.getElementById('adminPassword').classList.toggle('hidden',logged);if(logged)renderAdmin()}
 document.getElementById('adminLogin').onclick=async()=>{const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPassword').value;if(!email||!password){alert('Admin email மற்றும் password உள்ளிடுங்கள்.');return}const {data,error}=await db.auth.signInWithPassword({email,password});if(error){document.getElementById('adminAuthMessage').textContent='Login தோல்வி: '+error.message;return}document.getElementById('adminAuthMessage').textContent='Login வெற்றிகரமாக முடிந்தது.';setAdminState(data.session)};
