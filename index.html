@@ -177,10 +177,8 @@ Payment: ${payment==='COD'?'Cash on Delivery':'UPI'}
 நேரம்: ${order.created}`;
 
   const waUrl='https://wa.me/919092441355?text='+encodeURIComponent(waMessage);
-
-  alert('ஆர்டர் பதிவு செய்யப்பட்டது. WhatsApp திறக்க OK அழுத்தவும்.');
-  window.location.href=waUrl;
-};
+alert('ஆர்டர் பதிவு செய்யப்பட்டது. WhatsApp திறக்க OK அழுத்தவும்.');
+window.open(waUrl,'_blank');
 
 
 function setAdminState(session){adminSession=session;const logged=!!session;document.getElementById('adminArea').classList.toggle('hidden',!logged);document.getElementById('adminLogout').classList.toggle('hidden',!logged);document.getElementById('adminLogin').classList.toggle('hidden',logged);document.getElementById('adminEmail').classList.toggle('hidden',logged);document.getElementById('adminPassword').classList.toggle('hidden',logged);if(logged)renderAdmin()}
