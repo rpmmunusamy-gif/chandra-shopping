@@ -113,7 +113,7 @@ orders.push(order);cart={};saveLocal();renderCart();document.getElementById('car
 const itemLines=items.map(i=>`• ${i.name} × ${i.qty} = ₹${(Number(i.price)*Number(i.qty)).toFixed(2)}`).join('\n');
 const waMessage=`🛍️ CHANDRA SHOPPING – புதிய ஆர்டர்\nஆர்டர் எண்: #${id}\nவாடிக்கையாளர்: ${name}\nமொபைல்: ${phone}\nமுகவரி: ${address}\n\nபொருட்கள்:\n${itemLines}\n\nமொத்தம்: ₹${amount.toFixed(2)}\nPayment: ${payment==='COD'?'Cash on Delivery':'UPI'}\nநேரம்: ${order.created}`;
 const waUrl=`https://wa.me/919092441355?text=${encodeURIComponent(waMessage)}`;
-waWindow.location.href=waUrl;
+waWindow.location.href=waUrl;return;
 alert('ஆர்டர் Database-ல் பதிவு செய்யப்பட்டது. WhatsApp திறந்ததும் Send அழுத்தவும்.');
 if(payment==='UPI'){const uri=`upi://pay?pa=rpmmunusamy2%40ybl&pn=CHANDRA%20SHOPPING&am=${amount.toFixed(2)}&cu=INR&tn=Order%20${id}`;location.href=uri}
 show('orders')
