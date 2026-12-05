@@ -100,24 +100,81 @@ function renderCart(){let chosen=products.filter(p=>cart[p.id]);document.getElem
 function show(view){document.querySelectorAll('main>div').forEach(x=>x.classList.add('hidden'));document.getElementById(view).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='orders')renderOrders();if(view==='cart')renderCart()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.view));
 function renderOrders(){document.getElementById('orderList').innerHTML=orders.length?orders.slice().reverse().map(o=>`<section class="panel"><b>ஆர்டர் #${o.id}</b><p>${o.name} · ${o.phone}</p><p>${o.address}</p><p>${o.items.map(i=>i.name+' × '+i.qty).join(', ')}</p><b>${money(o.total)} · ${o.payment} · ${o.status}</b></section>`).join(''):'<p class="muted">இந்த போனில் சமீபத்திய ஆர்டர் இல்லை.</p>'}
+
 document.getElementById('placeOrder').onclick=async()=>{
-const name=document.getElementById('custName').value.trim(),phone=document.getElementById('custPhone').value.trim(),address=document.getElementById('custAddress').value.trim(),payment=document.getElementById('payment').value;
-if(!name||!address||phone.length<10){alert('பெயர், சரியான மொபைல் எண், முகவரி நிரப்பவும்.');return}
-let items=products.filter(p=>cart[p.id]).map(p=>({name:p.name,qty:cart[p.id],price:p.price}));
-if(!items.length){alert('Cart காலியாக உள்ளது.');return}
-const waWindow=window.open('about:blank','_blank');if(!waWindow){alert('Chrome Pop-ups அனுமதிக்கவும்');return;}
-let order={id,name,phone,address,payment,total:amount,items,status:payment==='COD'?'COD – உறுதிப்படுத்தப்பட வேண்டியது':'UPI – பணம் சரிபார்க்கப்பட வேண்டியது',created:new Date().toLocaleString('ta-IN')};
-const {error}=await db.from('orders').insert({id,customer_name:name,phone,address,payment,total:amount,items,status:order.status});
-if(error){waWindow.close();alert('ஆர்டர் Database-ல் சேமிக்கப்படவில்லை: '+error.message);return}
-orders.push(order);cart={};saveLocal();renderCart();document.getElementById('cartCount').textContent='0';
-const itemLines=items.map(i=>`• ${i.name} × ${i.qty} = ₹${(Number(i.price)*Number(i.qty)).toFixed(2)}`).join('\n');
-const waMessage=`🛍️ CHANDRA SHOPPING – புதிய ஆர்டர்\nஆர்டர் எண்: #${id}\nவாடிக்கையாளர்: ${name}\nமொபைல்: ${phone}\nமுகவரி: ${address}\n\nபொருட்கள்:\n${itemLines}\n\nமொத்தம்: ₹${amount.toFixed(2)}\nPayment: ${payment==='COD'?'Cash on Delivery':'UPI'}\nநேரம்: ${order.created}`;
-const waUrl=`https://wa.me/919092441355?text=${encodeURIComponent(waMessage)}`;
-waWindow.location.href=waUrl;return;
-alert('ஆர்டர் Database-ல் பதிவு செய்யப்பட்டது. WhatsApp திறந்ததும் Send அழுத்தவும்.');
-if(payment==='UPI'){const uri=`upi://pay?pa=rpmmunusamy2%40ybl&pn=CHANDRA%20SHOPPING&am=${amount.toFixed(2)}&cu=INR&tn=Order%20${id}`;location.href=uri}
-show('orders')
+const name=document.getElementById('custName').value.trim();
+const phone=document.getElementById('custPhone').value.trim();
+const address=document.getElementById('custAddress').value.trim();
+const payment=document.getElementById('payment').value;
+
+if(!name||!address||phone.replace(/\D/g,'').length!==10){
+alert('பெயர், சரியான 10 இலக்க மொபைல் எண், முகவரி நிரப்பவும்.');
+return;
+}
+
+const items=products.filter(p=>cart[p.id]).map(p=>({
+name:p.name,qty:cart[p.id],price:Number(p.price)
+}));
+
+if(!items.length){
+alert('Cart காலியாக உள்ளது.');
+return;
+}
+
+const amount=total()+fee;
+const id='CH'+Date.now();
+
+const waWindow=window.open('about:blank','_blank');
+if(!waWindow){
+alert('WhatsApp திறக்க Pop-ups அனுமதிக்கவும்.');
+return;
+}
+
+const order={
+id,name,phone,address,payment,total:amount,items,
+status:payment==='COD'?'COD – உறுதிப்படுத்தப்பட வேண்டியது':'UPI – பணம் சரிபார்க்கப்பட வேண்டியது',
+created:new Date().toLocaleString('ta-IN')
 };
+
+const {error}=await db.from('orders').insert({
+id,customer_name:name,phone,address,payment,
+total:amount,items,status:order.status
+});
+
+if(error){
+waWindow.close();
+alert('ஆர்டர் சேமிக்கப்படவில்லை: '+error.message);
+return;
+}
+
+orders.push(order);
+cart={};
+saveLocal();
+renderCart();
+document.getElementById('cartCount').textContent='0';
+
+const itemLines=items.map(i=>
+`• ${i.name} × ${i.qty} = ₹${(i.price*i.qty).toFixed(2)}`
+).join('\n');
+
+const waMessage=`🛍️ CHANDRA HOME BATTER AND HOME THINGS
+புதிய ஆர்டர்
+ஆர்டர் எண்: ${id}
+வாடிக்கையாளர்: ${name}
+மொபைல்: ${phone}
+முகவரி: ${address}
+பொருட்கள்:
+${itemLines}
+மொத்தம்: ₹${amount.toFixed(2)}
+Payment: ${payment==='COD'?'Cash on Delivery':'UPI'}
+நேரம்: ${order.created}`;
+
+const waUrl='https://wa.me/919092441355?text='+encodeURIComponent(waMessage);
+
+show('orders');
+waWindow.location.href=waUrl;
+};
+
 function setAdminState(session){adminSession=session;const logged=!!session;document.getElementById('adminArea').classList.toggle('hidden',!logged);document.getElementById('adminLogout').classList.toggle('hidden',!logged);document.getElementById('adminLogin').classList.toggle('hidden',logged);document.getElementById('adminEmail').classList.toggle('hidden',logged);document.getElementById('adminPassword').classList.toggle('hidden',logged);if(logged)renderAdmin()}
 document.getElementById('adminLogin').onclick=async()=>{const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPassword').value;if(!email||!password){alert('Admin email மற்றும் password உள்ளிடுங்கள்.');return}const {data,error}=await db.auth.signInWithPassword({email,password});if(error){document.getElementById('adminAuthMessage').textContent='Login தோல்வி: '+error.message;return}document.getElementById('adminAuthMessage').textContent='Login வெற்றிகரமாக முடிந்தது.';setAdminState(data.session)};
 document.getElementById('adminLogout').onclick=async()=>{await db.auth.signOut();setAdminState(null);document.getElementById('adminAuthMessage').textContent='Logout செய்யப்பட்டது.'};
