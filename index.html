@@ -1,209 +1,156 @@
-
 <!doctype html>
-<html lang="ta">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#176b45"><meta name="description" content="CHANDRA HOME BATTER AND HOME THINGS - Home batter and home things">
-<link rel="manifest" href="manifest.json"><title>CHANDRA HOME BATTER AND HOME THINGS</title>
-<style>
-:root{--green:#176b45;--light:#eaf5ee;--ink:#183126;--muted:#66756d;--line:#dce8df}
-*{box-sizing:border-box}body{margin:0;background:#f5f8f5;color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Tamil",sans-serif}
-header{background:var(--green);color:white;padding:18px 16px;position:sticky;top:0;z-index:3;box-shadow:0 2px 10px #0002}
-h1{font-size:21px;margin:0}header p{margin:4px 0 0;font-size:12px;opacity:.9}
-nav{display:flex;gap:8px;padding:12px;overflow:auto;background:white;border-bottom:1px solid var(--line)}
-button,.tab{border:0;border-radius:10px;padding:10px 13px;font-weight:650;cursor:pointer}
-.tab{background:#edf3ee;color:var(--green);white-space:nowrap}.tab.active,.primary{background:var(--green);color:white}
-main{max-width:980px;margin:auto;padding:14px}.hero{background:var(--light);border-radius:16px;padding:16px;margin-bottom:14px}
-.hero h2{margin:0 0 5px;font-size:19px}.muted{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
-.card{background:white;border:1px solid var(--line);border-radius:14px;padding:13px}
-.emoji{font-size:34px}.card h3{font-size:15px;margin:6px 0}.price{font-weight:750;color:var(--green);margin:7px 0}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.small{font-size:12px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd9cf;border-radius:9px;background:white;font:inherit;margin:5px 0 10px}
-label{font-size:13px;font-weight:650}section.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}
-.qty{display:flex;align-items:center;gap:8px}.qty button{padding:5px 10px;background:#edf3ee;color:var(--green)}
-.primary{width:100%;padding:13px;margin-top:8px}.secondary{background:#edf3ee;color:var(--green)}
-.hidden{display:none!important}.cartline{padding:10px 0;border-bottom:1px solid var(--line)}
-footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
-.notice{background:#fff7df;border:1px solid #f0d88c;border-radius:10px;padding:11px;font-size:12px}
-.adminrow{display:grid;grid-template-columns:1fr 95px 80px;gap:7px;align-items:center}.product-admin{display:grid;grid-template-columns:1fr 1fr;gap:8px}.product-admin .full{grid-column:1/-1}.admin-product{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.admin-product img,.product-photo{width:64px;height:64px;object-fit:cover;border-radius:9px;background:#edf3ee}.admin-actions{display:flex;gap:5px}.admin-actions button{padding:7px 9px}.stock{font-size:12px;color:var(--muted)}@media(max-width:420px){.product-admin{grid-template-columns:1fr}.product-admin .full{grid-column:auto}.admin-product{grid-template-columns:52px 1fr}.admin-product img{width:52px;height:52px}.admin-actions{grid-column:2}}
-@media(min-width:650px){main{padding:22px}.hero{padding:22px}}
-</style></head>
-<body>
-<header><h1>🛍️ CHANDRA HOME BATTER AND HOME THINGS</h1><p>CHANDRA HOME BATTER AND HOME THINGS · தமிழ்நாடு டெலிவரி</p></header>
-<nav><button class="tab active" data-view="shop">கடைக்கு செல்ல</button><button class="tab" data-view="cart">Cart (<span id="cartCount">0</span>)</button><button class="tab" data-view="orders">ஆர்டர்கள்</button><button class="tab" data-view="admin">Admin</button></nav>
-<main>
-<div id="shop">
-<div class="hero"><h2>வீட்டிலேயே தயாரிக்கும் இட்லி & தோசை மாவு</h2><div class="muted">தரமான பொருட்கள் · எளிய ஆர்டர் · வீட்டிற்கே டெலிவரி</div></div>
-<div class="row"><h2>பொருட்கள்</h2><span class="muted small">விலைகள் Admin பகுதியில் மாற்றலாம்</span></div>
-<div id="products" class="grid"></div>
-</div>
-<div id="cart" class="hidden">
-<h2>உங்கள் Cart</h2><div id="cartItems"></div>
-<section class="panel"><div class="row"><b>மொத்தம்</b><strong id="total">₹0</strong></div><div class="muted">டெலிவரி கட்டணம் Admin அமைப்பைப் பொறுத்தது.</div></section>
-<h2>Checkout</h2>
-<section class="panel">
-<label>வாடிக்கையாளர் பெயர்</label><input id="custName" placeholder="பெயர்">
-<label>மொபைல் எண்</label><input id="custPhone" inputmode="tel" placeholder="10 இலக்க மொபைல் எண்">
-<label>முழு முகவரி</label><textarea id="custAddress" rows="3" placeholder="வீட்டு எண், தெரு, பகுதி, நகரம், PIN"></textarea>
-<label>Payment முறை</label><select id="payment"><option value="COD">Cash on Delivery</option><option value="UPI">UPI / Google Pay / PhonePe</option></select>
-<div class="notice">UPI தேர்வு செய்தால் உங்கள் UPI செயலியில் பணம் செலுத்தும் திரை திறக்கும். பணம் பெற்றதை வங்கி / UPI செயலியில் சரிபார்த்த பிறகே ஆர்டரை உறுதிப்படுத்தவும்.</div>
-<button class="primary" id="placeOrder">ஆர்டர் செய்யவும்</button>
-</section></div>
-<div id="orders" class="hidden"><h2>எனது ஆர்டர்கள்</h2><div id="orderList"></div></div>
-<div id="admin" class="hidden">
-<h2>Admin – பொருட்கள் & ஆர்டர்கள்</h2>
-<section class="panel"><p class="muted">Admin email/password மூலம் பாதுகாப்பாக Login செய்யவும்.</p><label>Admin Email</label><input id="adminEmail" type="email" placeholder="Admin email"><label>Admin Password</label><input id="adminPassword" type="password" placeholder="Password"><button class="primary" id="adminLogin">Admin Login</button><button class="secondary hidden" id="adminLogout" type="button">Logout</button><p id="adminAuthMessage" class="muted"></p><div id="adminArea" class="hidden">
-<h3>புதிய பொருள் சேர்க்க / திருத்த</h3>
-<div class="product-admin">
-<div class="full"><label>Upload Photo</label><input id="productPhoto" type="file" accept="image/*"><img id="photoPreview" class="product-photo hidden" alt="Product photo preview"></div>
-<div class="full"><label>Product Name</label><input id="productName" placeholder="பொருள் பெயர்"></div>
-<div><label>Category</label><select id="productCategory"><option value="Home Essentials">Home Essentials</option><option value="Idly & Dosa Batter">Idly & Dosa Batter</option><option value="Cleaning Products">Cleaning Products</option><option value="Laundry">Laundry</option><option value="Air Care">Air Care</option><option value="Other">Other</option></select></div>
-<div><label>Quantity</label><input id="productQuantity" placeholder="எ.கா. 500 ml / 1 kg"></div>
-<div><label>Price (₹)</label><input id="productPrice" type="number" min="0" step="0.5" placeholder="விலை"></div>
-<div><label>Stock</label><input id="productStock" type="number" min="0" step="1" placeholder="இருப்பு எண்ணிக்கை"></div>
-</div>
-<input id="editingProductId" type="hidden">
-<button class="primary" id="saveProduct">Add Product</button><button class="primary secondary hidden" id="cancelEdit" type="button">Cancel Edit</button>
-<h3>Products – Edit / Delete</h3><div id="productManager"></div>
-<div class="divider"></div><h3>விலை மாற்றம்</h3><div id="priceEditor"></div><label>டெலிவரி கட்டணம் (₹)</label><input id="deliveryFee" type="number" min="0"><button class="primary" id="savePrices">சேமிக்க</button>
-<h3>பெறப்பட்ட ஆர்டர்கள்</h3><div id="adminOrders"></div>
-</div></section>
-</div>
-</main>
-<footer>WhatsApp ஆர்டர் உதவி: 9092441355 · UPI: rpmmunusamy2@ybl<br>CHANDRA HOME BATTER AND HOME THINGS</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL='https://jmtwudcbxlrxzutjyrat.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5XSTadgNuUgtn9vqk3gAxw_I-u9f9RW';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const defaults=[
-{id:'idli1',name:'இட்லி மாவு – 1 KG',price:0,emoji:'🥣',unit:'1 KG',category:'Idly & Dosa Batter',quantity:'1 KG',stock:0},
-{id:'idli2',name:'இட்லி மாவு – 2 KG',price:0,emoji:'🥣',unit:'2 KG',category:'Idly & Dosa Batter',quantity:'2 KG',stock:0},
-{id:'idli5',name:'இட்லி மாவு – 5 KG',price:0,emoji:'🥣',unit:'5 KG',category:'Idly & Dosa Batter',quantity:'5 KG',stock:0},
-{id:'dosa1',name:'தோசை மாவு – 1 KG',price:0,emoji:'🍚',unit:'1 KG',category:'Idly & Dosa Batter',quantity:'1 KG',stock:0},
-{id:'dosa2',name:'தோசை மாவு – 2 KG',price:0,emoji:'🍚',unit:'2 KG',category:'Idly & Dosa Batter',quantity:'2 KG',stock:0},
-{id:'dosa5',name:'தோசை மாவு – 5 KG',price:0,emoji:'🍚',unit:'5 KG',category:'Idly & Dosa Batter',quantity:'5 KG',stock:0},
-{id:'home',name:'வீட்டு உபயோகப் பொருட்கள்',price:0,emoji:'🧺',unit:'விலை பின்னர்',category:'Home Essentials',quantity:'1 item',stock:0}
-];
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-let products=load('chandra_products',defaults),cart=load('chandra_cart',{}),orders=load('chandra_orders',[]),fee=Number(localStorage.getItem('chandra_fee')||0),pendingPhoto='',adminSession=null;
-products=products.map(p=>({...p,category:p.category||'Home Essentials',quantity:p.quantity||p.unit||'1 item',stock:Number.isFinite(Number(p.stock))?Number(p.stock):0}));
-const money=n=>'₹'+Number(n).toFixed(2);
-function saveLocal(){localStorage.setItem('chandra_cart',JSON.stringify(cart));localStorage.setItem('chandra_orders',JSON.stringify(orders));localStorage.setItem('chandra_fee',String(fee));}
-function total(){return products.reduce((s,p)=>s+(Number(p.price)||0)*(cart[p.id]||0),0)}
-function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<article class="card">${p.photo?`<img class="product-photo" style="width:100%;height:130px" src="${p.photo}" alt="Product">`:`<div class="emoji">${p.emoji||'🧺'}</div>`}<h3>${p.name}</h3><div class="muted small">${p.category||''}</div><div class="price">${p.price>0?money(p.price):'விலை நிர்ணயிக்கப்படவில்லை'}</div><div class="row"><span class="muted small">${p.quantity||p.unit||''} · Stock: ${p.stock||0}</span><button class="primary" style="width:auto" onclick="add('${p.id}')">Add +</button></div></article>`).join('')}
-async function loadProducts(){const {data,error}=await db.from('products').select('*').order('created_at',{ascending:true});if(error){console.error(error);alert('Products load ஆகவில்லை: '+error.message);return}if(data&&data.length){products=data.map(p=>({...p,unit:p.quantity,emoji:'🧺',stock:Number(p.stock||0)}));renderProducts()}else{products=defaults;renderProducts()}}
-function add(id){let p=products.find(x=>x.id===id);if(!p||p.price<=0){alert('இந்த பொருளின் விலையை Admin பகுதியில் முதலில் அமைக்கவும்.');return}if((cart[id]||0)>=Number(p.stock||0)){alert('இந்த பொருள் தற்போது Stock-ல் இல்லை / போதுமான இருப்பு இல்லை.');return}cart[id]=(cart[id]||0)+1;saveLocal();renderCart();document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
-function change(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart[id];saveLocal();renderCart();document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
-function renderCart(){let chosen=products.filter(p=>cart[p.id]);document.getElementById('cartItems').innerHTML=chosen.length?chosen.map(p=>`<div class="cartline row"><div><b>${p.name}</b><div class="muted">${money(p.price)} × ${cart[p.id]}</div></div><div class="qty"><button onclick="change('${p.id}',-1)">−</button>${cart[p.id]}<button onclick="change('${p.id}',1)">+</button></div></div>`).join(''):'<p class="muted">Cart காலியாக உள்ளது.</p>';document.getElementById('total').textContent=money(total()+fee)}
-function show(view){document.querySelectorAll('main>div').forEach(x=>x.classList.add('hidden'));document.getElementById(view).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='orders')renderOrders();if(view==='cart')renderCart()}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.view));
-function renderOrders(){document.getElementById('orderList').innerHTML=orders.length?orders.slice().reverse().map(o=>`<section class="panel"><b>ஆர்டர் #${o.id}</b><p>${o.name} · ${o.phone}</p><p>${o.address}</p><p>${o.items.map(i=>i.name+' × '+i.qty).join(', ')}</p><b>${money(o.total)} · ${o.payment} · ${o.status}</b></section>`).join(''):'<p class="muted">இந்த போனில் சமீபத்திய ஆர்டர் இல்லை.</p>'}
 
-
-document.getElementById('placeOrder').onclick=async()=>{
-  const name=document.getElementById('custName').value.trim();
-  const phone=document.getElementById('custPhone').value.trim();
-  const address=document.getElementById('custAddress').value.trim();
-  const payment=document.getElementById('payment').value;
-
-  if(!name||!address||phone.replace(/\D/g,'').length!==10){
-    alert('பெயர், சரியான 10 இலக்க மொபைல் எண், முகவரி நிரப்பவும்.');
-    return;
-  }
-
-  const items=products.filter(p=>cart[p.id]).map(p=>({
-    name:p.name,
-    qty:cart[p.id],
-    price:Number(p.price)
-  }));
-
-  if(!items.length){
-    alert('Cart காலியாக உள்ளது.');
-    return;
-  }
-
-  const amount=total()+fee;
-  const id='CH'+Date.now();
-
-  const order={
-    id,name,phone,address,payment,total:amount,items,
-    status:payment==='COD'
-      ?'COD – உறுதிப்படுத்தப்பட வேண்டியது'
-      :'UPI – பணம் சரிபார்க்கப்பட வேண்டியது',
-    created:new Date().toLocaleString('ta-IN')
-  };
-
-  const {error}=await db.from('orders').insert({
-    id,
-    customer_name:name,
-    phone,
-    address,
-    payment,
-    total:amount,
-    items,
-    status:order.status
-  });
-
-  if(error){
-    alert('ஆர்டர் சேமிக்கப்படவில்லை: '+error.message);
-    return;
-  }
-
-  orders.push(order);
-  cart={};
-  saveLocal();
-  renderCart();
-  document.getElementById('cartCount').textContent='0';
-
-  const itemLines=items.map(i=>
-    `• ${i.name} × ${i.qty} = ₹${(i.price*i.qty).toFixed(2)}`
-  ).join('\n');
-
-  const waMessage=
-`🛍️ CHANDRA HOME BATTER AND HOME THINGS
-புதிய ஆர்டர்
-ஆர்டர் எண்: ${id}
-வாடிக்கையாளர்: ${name}
-மொபைல்: ${phone}
-முகவரி: ${address}
-
-பொருட்கள்:
-${itemLines}
-
-மொத்தம்: ₹${amount.toFixed(2)}
-Payment: ${payment==='COD'?'Cash on Delivery':'UPI'}
-நேரம்: ${order.created}`;
-  const waUrl='https://wa.me/919092441355?text='+encodeURIComponent(waMessage);
-
-alert('ஆர்டர் பதிவு செய்யப்பட்டது.');
-
-const result=document.createElement('div');
-result.className='panel';
-result.innerHTML='<h3>ஆர்டர் பதிவு வெற்றி!</h3><p>WhatsApp மூலம் ஆர்டரை அனுப்ப கீழே உள்ள பொத்தானை அழுத்தவும்.</p>';
-
-const link=document.createElement('a');
-link.href=waUrl;
-link.target='_blank';
-link.rel='noopener';
-link.textContent='WhatsApp-ல் ஆர்டர் அனுப்பு';
-link.style.cssText='display:block;background:#176b45;color:white;padding:14px;text-align:center;border-radius:10px;text-decoration:none;font-weight:bold';
-
-result.appendChild(link);
-document.getElementById('cart').appendChild(result);
-};
-function setAdminState(session){adminSession=session;const logged=!!session;document.getElementById('adminArea').classList.toggle('hidden',!logged);document.getElementById('adminLogout').classList.toggle('hidden',!logged);document.getElementById('adminLogin').classList.toggle('hidden',logged);document.getElementById('adminEmail').classList.toggle('hidden',logged);document.getElementById('adminPassword').classList.toggle('hidden',logged);if(logged)renderAdmin()}
-document.getElementById('adminLogin').onclick=async()=>{const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPassword').value;if(!email||!password){alert('Admin email மற்றும் password உள்ளிடுங்கள்.');return}const {data,error}=await db.auth.signInWithPassword({email,password});if(error){document.getElementById('adminAuthMessage').textContent='Login தோல்வி: '+error.message;return}document.getElementById('adminAuthMessage').textContent='Login வெற்றிகரமாக முடிந்தது.';setAdminState(data.session)};
-document.getElementById('adminLogout').onclick=async()=>{await db.auth.signOut();setAdminState(null);document.getElementById('adminAuthMessage').textContent='Logout செய்யப்பட்டது.'};
-async function renderAdmin(){document.getElementById('priceEditor').innerHTML=products.map(p=>`<div class="adminrow"><span>${p.name}</span><input aria-label="price" type="number" min="0" step=".5" data-price="${p.id}" value="${p.price}" placeholder="₹"><span class="small">₹ / item</span></div>`).join('');document.getElementById('productManager').innerHTML=products.map(p=>`<div class="admin-product">${p.photo?`<img src="${p.photo}" alt="">`:`<div class="product-photo" style="display:grid;place-items:center;font-size:25px">🧺</div>`}<div><b>${p.name}</b><div class="muted small">${p.category} · ${p.quantity} · ${money(p.price)} · Stock ${p.stock}</div></div><div class="admin-actions"><button class="secondary" onclick="editProduct('${p.id}')">Edit</button><button class="secondary" onclick="deleteProduct('${p.id}')">Delete</button></div></div>`).join('')||'<p class="muted">பொருட்கள் இல்லை.</p>';document.getElementById('deliveryFee').value=fee;const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false});if(error){document.getElementById('adminOrders').innerHTML='<p class="muted">Orders பார்க்க முடியவில்லை: '+error.message+'</p>';return}document.getElementById('adminOrders').innerHTML=data.length?data.map(o=>`<div class="cartline"><b>#${o.id} – ${o.customer_name}</b><div class="muted">${o.phone} · ${o.payment} · ${money(o.total)}</div><div>${o.address}</div><div>${(o.items||[]).map(i=>i.name+' × '+i.qty).join(', ')}</div><b>${o.status||'Pending'}</b></div>`).join(''):'<p class="muted">ஆர்டர்கள் இல்லை.</p>'}
-function resetProductForm(){document.getElementById('editingProductId').value='';document.getElementById('productName').value='';document.getElementById('productCategory').value='Home Essentials';document.getElementById('productQuantity').value='';document.getElementById('productPrice').value='';document.getElementById('productStock').value='';document.getElementById('productPhoto').value='';document.getElementById('photoPreview').classList.add('hidden');pendingPhoto='';document.getElementById('saveProduct').textContent='Add Product';document.getElementById('cancelEdit').classList.add('hidden')}
-document.getElementById('productPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1500000){alert('Photo 1.5 MB-க்கு குறைவாக இருக்க வேண்டும்.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{pendingPhoto=reader.result;const im=document.getElementById('photoPreview');im.src=pendingPhoto;im.classList.remove('hidden')};reader.readAsDataURL(f)};
-document.getElementById('saveProduct').onclick=async()=>{if(!adminSession){alert('முதலில் Admin Login செய்யுங்கள்.');return}const id=document.getElementById('editingProductId').value,name=document.getElementById('productName').value.trim(),category=document.getElementById('productCategory').value,quantity=document.getElementById('productQuantity').value.trim(),price=Number(document.getElementById('productPrice').value),stock=Number(document.getElementById('productStock').value);if(!name||!quantity||document.getElementById('productPrice').value===''||document.getElementById('productStock').value===''||price<0||stock<0){alert('Product Name, Quantity, Price, Stock ஆகியவற்றை சரியாக நிரப்பவும்.');return}const old=products.find(p=>p.id===id);const product={id:id||('p'+Date.now()),name,category,quantity,price,stock,photo:pendingPhoto||old?.photo||''};const {error}=await db.from('products').upsert(product);if(error){alert('Product சேமிக்க முடியவில்லை: '+error.message);return}await loadProducts();renderAdmin();resetProductForm();alert(old?'Product updated':'Product added')};
-function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;document.getElementById('editingProductId').value=id;document.getElementById('productName').value=p.name;document.getElementById('productCategory').value=p.category||'Home Essentials';document.getElementById('productQuantity').value=p.quantity||p.unit||'';document.getElementById('productPrice').value=p.price;document.getElementById('productStock').value=p.stock||0;pendingPhoto=p.photo||'';if(p.photo){const im=document.getElementById('photoPreview');im.src=p.photo;im.classList.remove('hidden')}document.getElementById('saveProduct').textContent='Save Changes';document.getElementById('cancelEdit').classList.remove('hidden');document.getElementById('productName').scrollIntoView({behavior:'smooth',block:'center'})}
-async function deleteProduct(id){const p=products.find(x=>x.id===id);if(!p||!confirm(p.name+'-ஐ நீக்கவா?'))return;const {error}=await db.from('products').delete().eq('id',id);if(error){alert('Delete செய்ய முடியவில்லை: '+error.message);return}delete cart[id];saveLocal();await loadProducts();renderCart();renderAdmin();resetProductForm()}
-document.getElementById('cancelEdit').onclick=resetProductForm;
-document.getElementById('savePrices').onclick=async()=>{if(!adminSession){alert('முதலில் Admin Login செய்யுங்கள்.');return}const updated=[];document.querySelectorAll('[data-price]').forEach(i=>{let p=products.find(x=>x.id===i.dataset.price);if(p){p.price=Math.max(0,Number(i.value)||0);updated.push({id:p.id,name:p.name,category:p.category,quantity:p.quantity,price:p.price,stock:p.stock,photo:p.photo||''})}});fee=Math.max(0,Number(document.getElementById('deliveryFee').value)||0);const {error}=await db.from('products').upsert(updated);if(error){alert('விலைகளைச் சேமிக்க முடியவில்லை: '+error.message);return}saveLocal();await loadProducts();renderAdmin();alert('விலைகள் சேமிக்கப்பட்டன')};
-(async()=>{const {data}=await db.auth.getSession();setAdminState(data.session);await loadProducts();renderCart();document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)})();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+<html lang="ta">  
+<head>  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">  
+<meta name="theme-color" content="#176b45"><meta name="description" content="CHANDRA HOME BATTER AND HOME THINGS - Home batter and home things">  
+<link rel="manifest" href="manifest.json"><title>CHANDRA HOME BATTER AND HOME THINGS</title>  
+<style>  
+:root{--green:#176b45;--light:#eaf5ee;--ink:#183126;--muted:#66756d;--line:#dce8df}  
+*{box-sizing:border-box}body{margin:0;background:#f5f8f5;color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Tamil",sans-serif}  
+header{background:var(--green);color:white;padding:18px 16px;position:sticky;top:0;z-index:3;box-shadow:0 2px 10px #0002}  
+h1{font-size:21px;margin:0}header p{margin:4px 0 0;font-size:12px;opacity:.9}  
+nav{display:flex;gap:8px;padding:12px;overflow:auto;background:white;border-bottom:1px solid var(--line)}  
+button,.tab{border:0;border-radius:10px;padding:10px 13px;font-weight:650;cursor:pointer}  
+.tab{background:#edf3ee;color:var(--green);white-space:nowrap}.tab.active,.primary{background:var(--green);color:white}  
+main{max-width:980px;margin:auto;padding:14px}.hero{background:var(--light);border-radius:16px;padding:16px;margin-bottom:14px}  
+.hero h2{margin:0 0 5px;font-size:19px}.muted{color:var(--muted);font-size:13px}  
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}  
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:13px}  
+.emoji{font-size:34px}.card h3{font-size:15px;margin:6px 0}.price{font-weight:750;color:var(--green);margin:7px 0}  
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.small{font-size:12px}  
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd9cf;border-radius:9px;background:white;font:inherit;margin:5px 0 10px}  
+label{font-size:13px;font-weight:650}section.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}  
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:5px 10px;background:#edf3ee;color:var(--green)}  
+.primary{width:100%;padding:13px;margin-top:8px}.secondary{background:#edf3ee;color:var(--green)}  
+.hidden{display:none!important}.cartline{padding:10px 0;border-bottom:1px solid var(--line)}  
+footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}  
+.notice{background:#fff7df;border:1px solid #f0d88c;border-radius:10px;padding:11px;font-size:12px}  
+.adminrow{display:grid;grid-template-columns:1fr 95px 80px;gap:7px;align-items:center}.product-admin{display:grid;grid-template-columns:1fr 1fr;gap:8px}.product-admin .full{grid-column:1/-1}.admin-product{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.admin-product img,.product-photo{width:64px;height:64px;object-fit:cover;border-radius:9px;background:#edf3ee}.admin-actions{display:flex;gap:5px}.admin-actions button{padding:7px 9px}.stock{font-size:12px;color:var(--muted)}@media(max-width:420px){.product-admin{grid-template-columns:1fr}.product-admin .full{grid-column:auto}.admin-product{grid-template-columns:52px 1fr}.admin-product img{width:52px;height:52px}.admin-actions{grid-column:2}}  
+@media(min-width:650px){main{padding:22px}.hero{padding:22px}}  
+</style></head>  
+<body>  
+<header><h1>🛍️ CHANDRA HOME BATTER AND HOME THINGS</h1><p>CHANDRA HOME BATTER AND HOME THINGS · தமிழ்நாடு டெலிவரி</p></header>  
+<nav><button class="tab active" data-view="shop">கடைக்கு செல்ல</button><button class="tab" data-view="cart">Cart (<span id="cartCount">0</span>)</button><button class="tab" data-view="orders">ஆர்டர்கள்</button><button class="tab" data-view="admin">Admin</button></nav>  
+<main>  
+<div id="shop">  
+<div class="hero"><h2>வீட்டிலேயே தயாரிக்கும் இட்லி & தோசை மாவு</h2><div class="muted">தரமான பொருட்கள் · எளிய ஆர்டர் · வீட்டிற்கே டெலிவரி</div></div>  
+<div class="row"><h2>பொருட்கள்</h2><span class="muted small">விலைகள் Admin பகுதியில் மாற்றலாம்</span></div>  
+<div id="products" class="grid"></div>  
+</div>  
+<div id="cart" class="hidden">  
+<h2>உங்கள் Cart</h2><div id="cartItems"></div>  
+<section class="panel"><div class="row"><b>மொத்தம்</b><strong id="total">₹0</strong></div><div class="muted">டெலிவரி கட்டணம் Admin அமைப்பைப் பொறுத்தது.</div></section>  
+<h2>Checkout</h2>  
+<section class="panel">  
+<label>வாடிக்கையாளர் பெயர்</label><input id="custName" placeholder="பெயர்">  
+<label>மொபைல் எண்</label><input id="custPhone" inputmode="tel" placeholder="10 இலக்க மொபைல் எண்">  
+<label>முழு முகவரி</label><textarea id="custAddress" rows="3" placeholder="வீட்டு எண், தெரு, பகுதி, நகரம், PIN"></textarea>  
+<button class="secondary" type="button" id="getCustomerLocation">📍 Use Current Location / GPS பெற</button><p id="locationStatus" class="muted" aria-live="polite">Delivery-க்காக உங்கள் GPS Location-ஐ அனுமதித்து பெறவும்.</p>  
+<label>Payment முறை</label><select id="payment"><option value="COD">Cash on Delivery</option><option value="UPI">UPI / Google Pay / PhonePe</option></select>  
+<div class="notice">UPI தேர்வு செய்தால் உங்கள் UPI செயலியில் பணம் செலுத்தும் திரை திறக்கும். பணம் பெற்றதை வங்கி / UPI செயலியில் சரிபார்த்த பிறகே ஆர்டரை உறுதிப்படுத்தவும்.</div>  
+<button class="primary" id="placeOrder">ஆர்டர் செய்யவும்</button>  
+</section></div>  
+<div id="orders" class="hidden"><h2>எனது ஆர்டர்கள்</h2><div id="orderList"></div></div>  
+<div id="admin" class="hidden">  
+<h2>Admin – பொருட்கள் & ஆர்டர்கள்</h2>  
+<section class="panel"><p class="muted">Admin email/password மூலம் பாதுகாப்பாக Login செய்யவும்.</p><label>Admin Email</label><input id="adminEmail" type="email" placeholder="Admin email"><label>Admin Password</label><input id="adminPassword" type="password" placeholder="Password"><button class="primary" id="adminLogin">Admin Login</button><button class="secondary hidden" id="adminLogout" type="button">Logout</button><p id="adminAuthMessage" class="muted"></p><div id="adminArea" class="hidden">  
+<h3>புதிய பொருள் சேர்க்க / திருத்த</h3>  
+<div class="product-admin">  
+<div class="full"><label>Upload Photo</label><input id="productPhoto" type="file" accept="image/*"><img id="photoPreview" class="product-photo hidden" alt="Product photo preview"></div>  
+<div class="full"><label>Product Name</label><input id="productName" placeholder="பொருள் பெயர்"></div>  
+<div><label>Category</label><select id="productCategory"><option value="Home Essentials">Home Essentials</option><option value="Idly & Dosa Batter">Idly & Dosa Batter</option><option value="Cleaning Products">Cleaning Products</option><option value="Laundry">Laundry</option><option value="Air Care">Air Care</option><option value="Other">Other</option></select></div>  
+<div><label>Quantity</label><input id="productQuantity" placeholder="எ.கா. 500 ml / 1 kg"></div>  
+<div><label>Price (₹)</label><input id="productPrice" type="number" min="0" step="0.5" placeholder="விலை"></div>  
+<div><label>Stock</label><input id="productStock" type="number" min="0" step="1" placeholder="இருப்பு எண்ணிக்கை"></div>  
+</div>  
+<input id="editingProductId" type="hidden">  
+<button class="primary" id="saveProduct">Add Product</button><button class="primary secondary hidden" id="cancelEdit" type="button">Cancel Edit</button>  
+<h3>Products – Edit / Delete</h3><div id="productManager"></div>  
+<div class="divider"></div><h3>விலை மாற்றம்</h3><div id="priceEditor"></div><label>டெலிவரி கட்டணம் (₹)</label><input id="deliveryFee" type="number" min="0"><button class="primary" id="savePrices">சேமிக்க</button>  
+<h3>பெறப்பட்ட ஆர்டர்கள்</h3><div id="adminOrders"></div>  
+</div></section>  
+</div>  
+</main>  
+<footer>WhatsApp ஆர்டர் உதவி: 9092441355 · UPI: rpmmunusamy2@ybl<br>CHANDRA HOME BATTER AND HOME THINGS</footer>  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
+<script>  
+const SUPABASE_URL='https://jmtwudcbxlrxzutjyrat.supabase.co';  
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5XSTadgNuUgtn9vqk3gAxw_I-u9f9RW';  
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);  
+const defaults=[  
+{id:'idli1',name:'இட்லி மாவு – 1 KG',price:0,emoji:'🥣',unit:'1 KG',category:'Idly & Dosa Batter',quantity:'1 KG',stock:0},  
+{id:'idli2',name:'இட்லி மாவு – 2 KG',price:0,emoji:'🥣',unit:'2 KG',category:'Idly & Dosa Batter',quantity:'2 KG',stock:0},  
+{id:'idli5',name:'இட்லி மாவு – 5 KG',price:0,emoji:'🥣',unit:'5 KG',category:'Idly & Dosa Batter',quantity:'5 KG',stock:0},  
+{id:'dosa1',name:'தோசை மாவு – 1 KG',price:0,emoji:'🍚',unit:'1 KG',category:'Idly & Dosa Batter',quantity:'1 KG',stock:0},  
+{id:'dosa2',name:'தோசை மாவு – 2 KG',price:0,emoji:'🍚',unit:'2 KG',category:'Idly & Dosa Batter',quantity:'2 KG',stock:0},  
+{id:'dosa5',name:'தோசை மாவு – 5 KG',price:0,emoji:'🍚',unit:'5 KG',category:'Idly & Dosa Batter',quantity:'5 KG',stock:0},  
+{id:'home',name:'வீட்டு உபயோகப் பொருட்கள்',price:0,emoji:'🧺',unit:'விலை பின்னர்',category:'Home Essentials',quantity:'1 item',stock:0}  
+];  
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};  
+let products=load('chandra_products',defaults),cart=load('chandra_cart',{}),orders=load('chandra_orders',[]),fee=Number(localStorage.getItem('chandra_fee')||0),pendingPhoto='',adminSession=null,customerGPS=null;  
+products=products.map(p=>({...p,category:p.category||'Home Essentials',quantity:p.quantity||p.unit||'1 item',stock:Number.isFinite(Number(p.stock))?Number(p.stock):0}));  
+const money=n=>'₹'+Number(n).toFixed(2);  
+function saveLocal(){localStorage.setItem('chandra_cart',JSON.stringify(cart));localStorage.setItem('chandra_orders',JSON.stringify(orders));localStorage.setItem('chandra_fee',String(fee));}  
+function total(){return products.reduce((s,p)=>s+(Number(p.price)||0)*(cart[p.id]||0),0)}  
+function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<article class="card">${p.photo?`<img class="product-photo" style="width:100%;height:130px" src="${p.photo}" alt="Product">`:`<div class="emoji">${p.emoji||'🧺'}</div>`}<h3>${p.name}</h3><div class="muted small">${p.category||''}</div><div class="price">${p.price>0?money(p.price):'விலை நிர்ணயிக்கப்படவில்லை'}</div><div class="row"><span class="muted small">${p.quantity||p.unit||''} · Stock: ${p.stock||0}</span><button class="primary" style="width:auto" onclick="add('${p.id}')">Add +</button></div></article>`).join('')}  
+async function loadProducts(){const {data,error}=await db.from('products').select('*').order('created_at',{ascending:true});if(error){console.error(error);alert('Products load ஆகவில்லை: '+error.message);return}if(data&&data.length){products=data.map(p=>({...p,unit:p.quantity,emoji:'🧺',stock:Number(p.stock||0)}));renderProducts()}else{products=defaults;renderProducts()}}  
+function add(id){let p=products.find(x=>x.id===id);if(!p||p.price<=0){alert('இந்த பொருளின் விலையை Admin பகுதியில் முதலில் அமைக்கவும்.');return}if((cart[id]||0)>=Number(p.stock||0)){alert('இந்த பொருள் தற்போது Stock-ல் இல்லை / போதுமான இருப்பு இல்லை.');return}cart[id]=(cart[id]||0)+1;saveLocal();renderCart();document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}  
+function change(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart[id];saveLocal();renderCart();document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}  
+function renderCart(){let chosen=products.filter(p=>cart[p.id]);document.getElementById('cartItems').innerHTML=chosen.length?chosen.map(p=>`<div class="cartline row"><div><b>${p.name}</b><div class="muted">${money(p.price)} × ${cart[p.id]}</div></div><div class="qty"><button onclick="change('${p.id}',-1)">−</button>${cart[p.id]}<button onclick="change('${p.id}',1)">+</button></div></div>`).join(''):'<p class="muted">Cart காலியாக உள்ளது.</p>';document.getElementById('total').textContent=money(total()+fee)}  
+function show(view){document.querySelectorAll('main>div').forEach(x=>x.classList.add('hidden'));document.getElementById(view).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='orders')renderOrders();if(view==='cart')renderCart()}  
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.view));  
+document.getElementById('getCustomerLocation').onclick=()=>{const status=document.getElementById('locationStatus');if(!navigator.geolocation){status.textContent='இந்த Browser-ல் GPS வசதி இல்லை. Address மட்டும் உள்ளிடவும்.';return}status.textContent='GPS Location பெறப்படுகிறது…';navigator.geolocation.getCurrentPosition(pos=>{customerGPS={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:Math.round(pos.coords.accuracy)};status.textContent=`Location கிடைத்தது ✓ (Accuracy சுமார் ${customerGPS.accuracy} மீட்டர்)`;},err=>{const msg=err.code===1?'Location Permission மறுக்கப்பட்டது. Browser Settings-ல் Location அனுமதிக்கவும்.':err.code===2?'GPS Location கிடைக்கவில்லை. Location ON செய்து மீண்டும் முயற்சிக்கவும்.':'GPS பெற நேரம் முடிந்தது. மீண்டும் முயற்சிக்கவும்.';status.textContent=msg;customerGPS=null;},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};  
+function mapsLinkFromAddress(address){const m=String(address||'').match(/GPS:\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/i);return m?`https://www.google.com/maps?q=${m[1]},${m[2]}`:'';}  
+function renderOrders(){document.getElementById('orderList').innerHTML=orders.length?orders.slice().reverse().map(o=>`<section class="panel"><b>ஆர்டர் #${o.id}</b><p>${o.name} · ${o.phone}</p><p>${o.address}</p><p>${o.items.map(i=>i.name+' × '+i.qty).join(', ')}</p><b>${money(o.total)} · ${o.payment} · ${o.status}</b></section>`).join(''):'<p class="muted">இந்த போனில் சமீபத்திய ஆர்டர் இல்லை.</p>'}  
+document.getElementById('placeOrder').onclick=async()=>{  
+const name=document.getElementById('custName').value.trim(),phone=document.getElementById('custPhone').value.trim(),address=document.getElementById('custAddress').value.trim(),payment=document.getElementById('payment').value;  
+if(!name||!address||phone.replace(/\D/g,'').length<10){alert('பெயர், சரியான மொபைல் எண், முகவரி நிரப்பவும்.');return}if(!customerGPS){alert('தயவுசெய்து முதலில் Use Current Location பொத்தானை அழுத்தி GPS Location பெறுங்கள்.');return}  
+let items=products.filter(p=>cart[p.id]).map(p=>({name:p.name,qty:cart[p.id],price:p.price}));  
+if(!items.length){alert('Cart காலியாக உள்ளது.');return}  
+const waWindow=window.open('about:blank','_blank');  
+if(!waWindow){alert('WhatsApp திறக்க Popup அனுமதி தேவை. Browser Settings-ல் Pop-ups அனுமதித்து மீண்டும் முயற்சிக்கவும்.');return}  
+let amount=total()+fee,id=Date.now().toString().slice(-7);  
+const mapsUrl=`https://www.google.com/maps?q=${customerGPS.lat},${customerGPS.lng}`;const fullAddress=`${address}\nGPS: ${customerGPS.lat}, ${customerGPS.lng} (Accuracy ±${customerGPS.accuracy}m)\nMaps: ${mapsUrl}`;  
+let order={id,name,phone,address:fullAddress,payment,total:amount,items,status:'Pending',created:new Date().toLocaleString('ta-IN')};  
+const {error}=await db.from('orders').insert({id,customer_name:name,phone,address:fullAddress,payment,total:amount,items,status:order.status});  
+if(error){waWindow.close();alert('ஆர்டர் Database-ல் சேமிக்கப்படவில்லை: '+error.message);return}  
+orders.push(order);cart={};saveLocal();renderCart();document.getElementById('cartCount').textContent='0';  
+const itemLines=items.map(i=>`• ${i.name} × ${i.qty} = ₹${(Number(i.price)*Number(i.qty)).toFixed(2)}`).join('\n');  
+const waMessage=`🛍️ CHANDRA SHOPPING – புதிய ஆர்டர்\nஆர்டர் எண்: #${id}\nவாடிக்கையாளர்: ${name}\nமொபைல்: ${phone}\nமுகவரி: ${address}\nGPS: ${customerGPS.lat}, ${customerGPS.lng}\nGoogle Maps: ${mapsUrl}\n\nபொருட்கள்:\n${itemLines}\n\nமொத்தம்: ₹${amount.toFixed(2)}\nPayment: ${payment==='COD'?'Cash on Delivery':'UPI'}\nநேரம்: ${order.created}`;  
+const waUrl=`https://wa.me/919092441355?text=${encodeURIComponent(waMessage)}`;  
+waWindow.location.href=waUrl;  
+alert('ஆர்டர் Database-ல் பதிவு செய்யப்பட்டது. WhatsApp திறந்ததும் Send அழுத்தவும்.');  
+if(payment==='UPI'){const uri=`upi://pay?pa=rpmmunusamy2%40ybl&pn=CHANDRA%20SHOPPING&am=${amount.toFixed(2)}&cu=INR&tn=Order%20${id}`;location.href=uri}  
+show('orders')  
+};  
+function setAdminState(session){adminSession=session;const logged=!!session;document.getElementById('adminArea').classList.toggle('hidden',!logged);document.getElementById('adminLogout').classList.toggle('hidden',!logged);document.getElementById('adminLogin').classList.toggle('hidden',logged);document.getElementById('adminEmail').classList.toggle('hidden',logged);document.getElementById('adminPassword').classList.toggle('hidden',logged);if(logged)renderAdmin()}  
+document.getElementById('adminLogin').onclick=async()=>{const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPassword').value;if(!email||!password){alert('Admin email மற்றும் password உள்ளிடுங்கள்.');return}const {data,error}=await db.auth.signInWithPassword({email,password});if(error){document.getElementById('adminAuthMessage').textContent='Login தோல்வி: '+error.message;return}document.getElementById('adminAuthMessage').textContent='Login வெற்றிகரமாக முடிந்தது.';setAdminState(data.session)};  
+document.getElementById('adminLogout').onclick=async()=>{await db.auth.signOut();setAdminState(null);document.getElementById('adminAuthMessage').textContent='Logout செய்யப்பட்டது.'};  
+async function updateOrderStatus(orderId, status){  
+ const {error}=await db.from('orders').update({status}).eq('id',orderId);  
+ if(error){alert('Order Status மாற்ற முடியவில்லை: '+error.message);return}  
+ await renderAdmin();  
+}  
+function orderDateLabel(o){const raw=o.created_at||o.created||'';if(!raw)return 'தேதி தெரியவில்லை';const d=new Date(raw);return Number.isNaN(d.getTime())?String(raw).split(',')[0]:d.toLocaleDateString('ta-IN',{day:'2-digit',month:'long',year:'numeric'});}  
+function orderWhatsApp(phone,orderId){const digits=String(phone||'').replace(/\D/g,'');const number=digits.length===10?'91'+digits:digits;return `https://wa.me/${number}?text=${encodeURIComponent('வணக்கம்! CHANDRA SHOPPING Order #'+orderId+' தொடர்பாக தொடர்பு கொள்கிறோம்.')}`;}  
+async function renderAdmin(){  
+ document.getElementById('priceEditor').innerHTML=products.map(p=>`<div class="adminrow"><span>${p.name}</span><input aria-label="price" type="number" min="0" step=".5" data-price="${p.id}" value="${p.price}" placeholder="₹"><span class="small">₹ / item</span></div>`).join('');  
+ document.getElementById('productManager').innerHTML=products.map(p=>`<div class="admin-product">${p.photo?`<img src="${p.photo}" alt="">`:`<div class="product-photo" style="display:grid;place-items:center;font-size:25px">🧺</div>`}<div><b>${p.name}</b><div class="muted small">${p.category} · ${p.quantity} · ${money(p.price)} · Stock ${p.stock}</div></div><div class="admin-actions"><button class="secondary" onclick="editProduct('${p.id}')">Edit</button><button class="secondary" onclick="deleteProduct('${p.id}')">Delete</button></div></div>`).join('')||'<p class="muted">பொருட்கள் இல்லை.</p>';  
+ document.getElementById('deliveryFee').value=fee;  
+ const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false});  
+ if(error){document.getElementById('adminOrders').innerHTML='<p class="muted">Orders பார்க்க முடியவில்லை: '+error.message+'</p>';return}  
+ const groups={};(data||[]).forEach(o=>{const day=orderDateLabel(o);(groups[day]??=[]).push(o)});  
+ const statuses=['Pending','Accepted','Delivered','Cancelled'];  
+ document.getElementById('adminOrders').innerHTML=(data||[]).length?Object.entries(groups).map(([day,rows])=>`<section class="panel"><h3>📅 ${day}</h3>${rows.map(o=>{const maps=mapsLinkFromAddress(o.address);const itemLines=(o.items||[]).map(i=>`${i.name} × ${i.qty}`).join('<br>');const current=statuses.includes(o.status)?o.status:'Pending';return `<div class="cartline"><b>Order #${o.id} – ${o.customer_name||o.name||'Customer'}</b><div class="muted">${o.phone||''} · ${o.payment||''} · ${money(o.total)}</div><p><b>பொருட்கள்:</b><br>${itemLines||'விவரம் இல்லை'}</p><p style="white-space:pre-line"><b>முகவரி:</b><br>${o.address||'இல்லை'}</p>${maps?`<p><a href="${maps}" target="_blank" rel="noopener">📍 Google Maps-ல் Location பார்க்க / Navigate</a></p>`:'<p class="muted">GPS Location இல்லை</p>'}<p><a href="${orderWhatsApp(o.phone,o.id)}" target="_blank" rel="noopener">💬 WhatsApp மூலம் Customer-ஐ தொடர்புகொள்ள</a></p><label>Order Status</label><select aria-label="Order status" onchange="updateOrderStatus('${o.id}',this.value)">${statuses.map(st=>`<option value="${st}" ${current===st?'selected':''}>${st}</option>`).join('')}</select></div>`}).join('')}</section>`).join(''):'<p class="muted">ஆர்டர்கள் இல்லை.</p>';  
+}  
+function resetProductForm(){document.getElementById('editingProductId').value='';document.getElementById('productName').value='';document.getElementById('productCategory').value='Home Essentials';document.getElementById('productQuantity').value='';document.getElementById('productPrice').value='';document.getElementById('productStock').value='';document.getElementById('productPhoto').value='';document.getElementById('photoPreview').classList.add('hidden');pendingPhoto='';document.getElementById('saveProduct').textContent='Add Product';document.getElementById('cancelEdit').classList.add('hidden')}  
+document.getElementById('productPhoto').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1500000){alert('Photo 1.5 MB-க்கு குறைவாக இருக்க வேண்டும்.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{pendingPhoto=reader.result;const im=document.getElementById('photoPreview');im.src=pendingPhoto;im.classList.remove('hidden')};reader.readAsDataURL(f)};  
+document.getElementById('saveProduct').onclick=async()=>{if(!adminSession){alert('முதலில் Admin Login செய்யுங்கள்.');return}const id=document.getElementById('editingProductId').value,name=document.getElementById('productName').value.trim(),category=document.getElementById('productCategory').value,quantity=document.getElementById('productQuantity').value.trim(),price=Number(document.getElementById('productPrice').value),stock=Number(document.getElementById('productStock').value);if(!name||!quantity||document.getElementById('productPrice').value===''||document.getElementById('productStock').value===''||price<0||stock<0){alert('Product Name, Quantity, Price, Stock ஆகியவற்றை சரியாக நிரப்பவும்.');return}const old=products.find(p=>p.id===id);const product={id:id||('p'+Date.now()),name,category,quantity,price,stock,photo:pendingPhoto||old?.photo||''};const {error}=await db.from('products').upsert(product);if(error){alert('Product சேமிக்க முடியவில்லை: '+error.message);return}await loadProducts();renderAdmin();resetProductForm();alert(old?'Product updated':'Product added')};  
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;document.getElementById('editingProductId').value=id;document.getElementById('productName').value=p.name;document.getElementById('productCategory').value=p.category||'Home Essentials';document.getElementById('productQuantity').value=p.quantity||p.unit||'';document.getElementById('productPrice').value=p.price;document.getElementById('productStock').value=p.stock||0;pendingPhoto=p.photo||'';if(p.photo){const im=document.getElementById('photoPreview');im.src=p.photo;im.classList.remove('hidden')}document.getElementById('saveProduct').textContent='Save Changes';document.getElementById('cancelEdit').classList.remove('hidden');document.getElementById('productName').scrollIntoView({behavior:'smooth',block:'center'})}  
+async function deleteProduct(id){const p=products.find(x=>x.id===id);if(!p||!confirm(p.name+'-ஐ நீக்கவா?'))return;const {error}=await db.from('products').delete().eq('id',id);if(error){alert('Delete செய்ய முடியவில்லை: '+error.message);return}delete cart[id];saveLocal();await loadProducts();renderCart();renderAdmin();resetProductForm()}  
+document.getElementById('cancelEdit').onclick=resetProductForm;  
+document.getElementById('savePrices').onclick=async()=>{if(!adminSession){alert('முதலில் Admin Login செய்யுங்கள்.');return}const updated=[];document.querySelectorAll('[data-price]').forEach(i=>{let p=products.find(x=>x.id===i.dataset.price);if(p){p.price=Math.max(0,Number(i.value)||0);updated.push({id:p.id,name:p.name,category:p.category,quantity:p.quantity,price:p.price,stock:p.stock,photo:p.photo||''})}});fee=Math.max(0,Number(document.getElementById('deliveryFee').value)||0);const {error}=await db.from('products').upsert(updated);if(error){alert('விலைகளைச் சேமிக்க முடியவில்லை: '+error.message);return}saveLocal();await loadProducts();renderAdmin();alert('விலைகள் சேமிக்கப்பட்டன')};  
+(async()=>{const {data}=await db.auth.getSession();setAdminState(data.session);await loadProducts();renderCart();document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)})();  
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});  
 </script></body></html>
