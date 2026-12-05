@@ -175,12 +175,11 @@ ${itemLines}
 மொத்தம்: ₹${amount.toFixed(2)}
 Payment: ${payment==='COD'?'Cash on Delivery':'UPI'}
 நேரம்: ${order.created}`;
-
+  
   const waUrl='https://wa.me/919092441355?text='+encodeURIComponent(waMessage);
 alert('ஆர்டர் பதிவு செய்யப்பட்டது. WhatsApp திறக்க OK அழுத்தவும்.');
-
 window.location.href=waUrl;
-
+};
 function setAdminState(session){adminSession=session;const logged=!!session;document.getElementById('adminArea').classList.toggle('hidden',!logged);document.getElementById('adminLogout').classList.toggle('hidden',!logged);document.getElementById('adminLogin').classList.toggle('hidden',logged);document.getElementById('adminEmail').classList.toggle('hidden',logged);document.getElementById('adminPassword').classList.toggle('hidden',logged);if(logged)renderAdmin()}
 document.getElementById('adminLogin').onclick=async()=>{const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPassword').value;if(!email||!password){alert('Admin email மற்றும் password உள்ளிடுங்கள்.');return}const {data,error}=await db.auth.signInWithPassword({email,password});if(error){document.getElementById('adminAuthMessage').textContent='Login தோல்வி: '+error.message;return}document.getElementById('adminAuthMessage').textContent='Login வெற்றிகரமாக முடிந்தது.';setAdminState(data.session)};
 document.getElementById('adminLogout').onclick=async()=>{await db.auth.signOut();setAdminState(null);document.getElementById('adminAuthMessage').textContent='Logout செய்யப்பட்டது.'};
