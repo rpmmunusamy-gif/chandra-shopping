@@ -127,11 +127,61 @@ show('orders')
 function setAdminState(session){adminSession=session;const logged=!!session;document.getElementById('adminArea').classList.toggle('hidden',!logged);document.getElementById('adminLogout').classList.toggle('hidden',!logged);document.getElementById('adminLogin').classList.toggle('hidden',logged);document.getElementById('adminEmail').classList.toggle('hidden',logged);document.getElementById('adminPassword').classList.toggle('hidden',logged);if(logged)renderAdmin()}  
 document.getElementById('adminLogin').onclick=async()=>{const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPassword').value;if(!email||!password){alert('Admin email மற்றும் password உள்ளிடுங்கள்.');return}const {data,error}=await db.auth.signInWithPassword({email,password});if(error){document.getElementById('adminAuthMessage').textContent='Login தோல்வி: '+error.message;return}document.getElementById('adminAuthMessage').textContent='Login வெற்றிகரமாக முடிந்தது.';setAdminState(data.session)};  
 document.getElementById('adminLogout').onclick=async()=>{await db.auth.signOut();setAdminState(null);document.getElementById('adminAuthMessage').textContent='Logout செய்யப்பட்டது.'};  
-async function updateOrderStatus(orderId, status){  
- const {error}=await db.from('orders').update({status}).eq('id',orderId);  
- if(error){alert('Order Status மாற்ற முடியவில்லை: '+error.message);return}  
- await renderAdmin();  
-}  
+
+async function updateOrderStatus(orderId, status) {
+  let waWindow = null;
+
+  if (status === 'Accepted') {
+    waWindow = window.open('about:blank', '_blank');
+  }
+
+  const { data: order, error: readError } = await db
+    .from('orders')
+    .select('customer_name, phone, status')
+    .eq('id', orderId)
+    .single();
+
+  if (readError) {
+    if (waWindow) waWindow.close();
+    alert('Order விவரம் பெற முடியவில்லை: ' + readError.message);
+    return;
+  }
+
+  const { error } = await db
+    .from('orders')
+    .update({ status })
+    .eq('id', orderId);
+
+  if (error) {
+    if (waWindow) waWindow.close();
+    alert('Status மாற்ற முடியவில்லை: ' + error.message);
+    return;
+  }
+
+  await renderAdmin();
+
+  if (status === 'Accepted' && order.status !== 'Accepted') {
+    const digits = String(order.phone || '').replace(/\D/g, '');
+    const number = digits.length === 10 ? '91' + digits : digits;
+
+    const message =
+      `🛍️ CHANDRA SHOPPING\n\n` +
+      `வணக்கம் ${order.customer_name || 'Customer'}!\n` +
+      `உங்கள் ஆர்டர் #${orderId} ஏற்றுக்கொள்ளப்பட்டது.\n\n` +
+      `உங்கள் ஆர்டரை விரைவில் டெலிவரி செய்கிறோம்.\n` +
+      `நன்றி!\nCHANDRA HOME BATTER AND HOME THINGS`;
+
+    if (number && waWindow) {
+      waWindow.location.href =
+        'https://wa.me/' + number +
+        '?text=' + encodeURIComponent(message);
+    } else {
+      if (waWindow) waWindow.close();
+      alert('WhatsApp திறக்க Popup அனுமதி தேவை.');
+    }
+  }
+}
+
 function orderDateLabel(o){const raw=o.created_at||o.created||'';if(!raw)return 'தேதி தெரியவில்லை';const d=new Date(raw);return Number.isNaN(d.getTime())?String(raw).split(',')[0]:d.toLocaleDateString('ta-IN',{day:'2-digit',month:'long',year:'numeric'});}  
 function orderWhatsApp(phone,orderId){const digits=String(phone||'').replace(/\D/g,'');const number=digits.length===10?'91'+digits:digits;return `https://wa.me/${number}?text=${encodeURIComponent('வணக்கம்! CHANDRA SHOPPING Order #'+orderId+' தொடர்பாக தொடர்பு கொள்கிறோம்.')}`;}  
 async function renderAdmin(){  
