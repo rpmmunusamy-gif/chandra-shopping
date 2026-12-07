@@ -26,7 +26,11 @@ const SHOP_GPS={lat:13.1498713,lng:80.2069035};
 let products=load('chandra_products',defaults),cart=load('chandra_cart',{}),orders=load('chandra_orders',[]),fee=0,pendingPhoto='',adminSession=null,customerGPS=null,deliveryQuote={type:'chennai',distanceKm:null,fee:0,courierPending:false};
 products=products.map(p=>({...p,category:p.category||'Home Essentials',quantity:p.quantity||p.unit||'1 item',stock:Number(p.stock||0)}));
 const money=n=>'₹'+Number(n||0).toFixed(2);
-function saveLocal(){localStorage.setItem('chandra_products',JSON.stringify(products));localStorage.setItem('chandra_cart',JSON.stringify(cart));localStorage.setItem('chandra_orders',JSON.stringify(orders));localStorage.setItem('chandra_fee',String(fee))}
+function saveLocal(){
+  localStorage.setItem('chandra_cart',JSON.stringify(cart));
+  localStorage.setItem('chandra_orders',JSON.stringify(orders));
+  localStorage.setItem('chandra_fee',String(fee));
+}
 function total(){return products.reduce((s,p)=>s+(Number(p.price)||0)*(cart[p.id]||0),0)}
 function updateCartCount(){document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<article class="card">${p.photo?`<img class="product-photo" style="width:100%;height:130px" src="${p.photo}" alt="">`:`<div class="emoji">${p.emoji||'🧺'}</div>`}<h3>${p.name}</h3><div class="muted">${p.category||''}</div><div class="price">${p.price>0?money(p.price):'விலை நிர்ணயிக்கப்படவில்லை'}</div><div class="row"><span class="muted">${p.quantity||''} · Stock: ${p.stock||0}</span><button class="primary" style="width:auto" onclick="add('${p.id}')">Add +</button></div></article>`).join('')}
