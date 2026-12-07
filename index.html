@@ -30,7 +30,92 @@ function saveLocal(){localStorage.setItem('chandra_products',JSON.stringify(prod
 function total(){return products.reduce((s,p)=>s+(Number(p.price)||0)*(cart[p.id]||0),0)}
 function updateCartCount(){document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 function renderProducts(){document.getElementById('products').innerHTML=products.map(p=>`<article class="card">${p.photo?`<img class="product-photo" style="width:100%;height:130px" src="${p.photo}" alt="">`:`<div class="emoji">${p.emoji||'🧺'}</div>`}<h3>${p.name}</h3><div class="muted">${p.category||''}</div><div class="price">${p.price>0?money(p.price):'விலை நிர்ணயிக்கப்படவில்லை'}</div><div class="row"><span class="muted">${p.quantity||''} · Stock: ${p.stock||0}</span><button class="primary" style="width:auto" onclick="add('${p.id}')">Add +</button></div></article>`).join('')}
-async function loadProducts(){const {data,error}=await db.from('products').select('*').order('created_at',{ascending:true});if(error){console.error(error);alert('Products load ஆகவில்லை: '+error.message);renderProducts();return}products=data&&data.length?data.map(p=>({...p,emoji:'🧺',stock:Number(p.stock||0)})):defaults;saveLocal();renderProducts()}
+async function loadProducts(){
+
+const productBox=document.getElementById('products');
+
+try{
+
+const {data,error}=await db
+.from('products')
+.select('*')
+.order('created_at',{ascending:true});
+
+if(error){
+
+console.error('Supabase Products Error:',error.message);
+
+let cached=load('chandra_products',defaults);
+
+// காலியான LocalStorage இருந்தால் Defaults பயன்படுத்தப்படும்
+if(!Array.isArray(cached)||cached.length===0){
+cached=defaults;
+}
+
+products=cached.map(p=>({
+...p,
+category:p.category||'Home Essentials',
+quantity:p.quantity||p.unit||'1 item',
+price:Number(p.price||0),
+stock:Number(p.stock||0)
+}));
+
+renderProducts();
+
+productBox.insertAdjacentHTML('afterbegin',
+`<p class="notice">Products Database-ல் இருந்து பெற முடியவில்லை. சேமிக்கப்பட்ட பொருட்கள் காட்டப்படுகின்றன. Error: ${safeText(error.message)}</p>`
+);
+
+updateCartCount();
+renderCart();
+return;
+}
+
+// Supabase-ல் Products இருந்தால் அவற்றைக் காட்டும்
+if(Array.isArray(data)&&data.length>0){
+
+products=data.map(p=>({
+...p,
+category:p.category||'Home Essentials',
+quantity:p.quantity||p.unit||'1 item',
+price:Number(p.price||0),
+stock:Number(p.stock||0),
+emoji:p.emoji||'🧺'
+}));
+
+}else{
+
+// Database காலியாக இருந்தால் Defaults
+products=defaults;
+}
+
+saveLocal();
+renderProducts();
+renderCart();
+updateCartCount();
+
+}catch(error){
+
+console.error('Products loading exception:',error);
+
+let cached=load('chandra_products',defaults);
+
+if(!Array.isArray(cached)||cached.length===0){
+cached=defaults;
+}
+
+products=cached;
+
+renderProducts();
+renderCart();
+updateCartCount();
+
+productBox.insertAdjacentHTML('afterbegin',
+`<p class="notice">Products ஏற்றுவதில் பிழை: ${safeText(error.message||'Unknown error')}</p>`
+);
+
+}
+              }
 function add(id){const p=products.find(x=>x.id===id);if(!p||p.price<=0){alert('விலையை Admin பகுதியில் முதலில் அமைக்கவும்.');return}if((cart[id]||0)>=Number(p.stock||0)){alert('இந்த பொருள் Stock-ல் இல்லை / போதுமான இருப்பு இல்லை.');return}cart[id]=(cart[id]||0)+1;saveLocal();renderCart();updateCartCount()}
 function change(id,n){cart[id]=Math.max(0,(cart[id]||0)+n);if(!cart[id])delete cart[id];saveLocal();renderCart();updateCartCount()}
 function haversineKm(a,b){const R=6371,toRad=x=>x*Math.PI/180,dLat=toRad(b.lat-a.lat),dLon=toRad(b.lng-a.lng),x=Math.sin(dLat/2)**2+Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
