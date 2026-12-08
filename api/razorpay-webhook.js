@@ -4,7 +4,10 @@ const { createClient } = require("@supabase/supabase-js");
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
-    return res.status(405).json({ success: false });
+    return res.status(405).json({
+      success: false,
+      message: "POST only"
+    });
   }
 
   try {
@@ -12,24 +15,38 @@ module.exports = async (req, res) => {
     const signature = req.headers["x-razorpay-signature"];
 
     if (!secret || !signature) {
-      return res.status(400).json({ success: false });
+      return res.status(400).json({
+        success: false,
+        message: "Webhook configuration missing"
+      });
     }
 
-    const body = req.body;
-    const rawBody = Buffer.isBuffer(body)
-      ? body
-      : Buffer.from(JSON.stringify(body));
+    // Read original raw request body
+    const chunks = [];
 
+    for await (const chunk of req) {
+      chunks.push(Buffer.from(chunk));
+    }
+
+    const rawBody = Buffer.concat(chunks);
+
+    // Verify Razorpay signature
     const expected = crypto
       .createHmac("sha256", secret)
       .update(rawBody)
       .digest("hex");
 
-    const a = Buffer.from(expected);
-    const b = Buffer.from(signature);
+    const expectedBuffer = Buffer.from(expected, "hex");
+    const receivedBuffer = Buffer.from(signature, "hex");
 
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-      return res.status(400).json({ success: false });
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid webhook signature"
+      });
     }
 
     const event = JSON.parse(rawBody.toString("utf8"));
@@ -53,23 +70,41 @@ module.exports = async (req, res) => {
       process.env.SUPABASE_SERVICE_ROLE_KEY
     );
 
-    const status =
+    const paymentStatus =
       event.event === "payment.captured" ? "paid" : "failed";
 
     const { error } = await supabase
       .from("orders")
-      .update({ payment_status: status })
+      .update({ payment_status: paymentStatus })
       .eq("razorpay_order_id", orderId);
 
     if (error) {
-      console.error("Webhook database error:", error.message);
-      return res.status(500).json({ success: false });
+      console.error("Supabase error:", error.message);
+
+      return res.status(500).json({
+        success: false,
+        message: "Database update failed"
+      });
     }
 
-    return res.status(200).json({ received: true });
+    return res.status(200).json({
+      success: true,
+      received: true
+    });
 
   } catch (error) {
     console.error("Webhook error:", error.message);
-    return res.status(500).json({ success: false });
+
+    return res.status(500).json({
+      success: false,
+      message: "Webhook processing failed"
+    });
+  }
+};
+
+// Disable automatic body parsing for raw signature verification
+module.exports.config = {
+  api: {
+    bodyParser: false
   }
 };
