@@ -200,22 +200,26 @@ const defaults=[
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const SHOP_GPS={lat:13.1498713,lng:80.2069035};
 
-let products=load('chandra_products',defaults);
+/* Products are loaded from Supabase only.
+   Do not keep product photos or product records in Local Storage. */
+let products=[];
 let cart=load('chandra_cart',{});
 let orders=load('chandra_orders',[]);
 let fee=0,pendingPhoto='',adminSession=null,customerGPS=null;
 let deliveryQuote={type:'chennai_local',distanceKm:null,fee:0,courierPending:false};
 
-products=products.map(p=>({...p,category:p.category||'Home Essentials',quantity:p.quantity||p.unit||'1 item',stock:Number(p.stock||0)}));
-
 const money=n=>'₹'+Number(n||0).toFixed(2);
 
 function saveLocal(){
-localStorage.setItem('chandra_products',JSON.stringify(products));
-localStorage.setItem('chandra_cart',JSON.stringify(cart));
-localStorage.setItem('chandra_orders',JSON.stringify(orders));
-localStorage.setItem('chandra_fee',String(fee));
+  try{
+    localStorage.setItem('chandra_cart',JSON.stringify(cart));
+    localStorage.setItem('chandra_orders',JSON.stringify(orders));
+    localStorage.setItem('chandra_fee',String(fee));
+  }catch(error){
+    console.error('Local Storage Error:',error);
+  }
 }
+
 function total(){return products.reduce((s,p)=>s+(Number(p.price)||0)*(cart[p.id]||0),0)}
 function updateCartCount(){document.getElementById('cartCount').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 
@@ -228,29 +232,42 @@ document.getElementById('products').innerHTML=products.map(p=>`<article class="c
 }
 
 async function loadProducts(){
-const productBox=document.getElementById('products');
-try{
-const {data,error}=await db.from('products').select('*').order('created_at',{ascending:true});
-if(error){
-console.error('Supabase Products Error:',error.message);
-let cached=load('chandra_products',defaults);
-if(!Array.isArray(cached)||cached.length===0)cached=defaults;
-products=cached.map(p=>({...p,category:p.category||'Home Essentials',quantity:p.quantity||p.unit||'1 item',price:Number(p.price||0),stock:Number(p.stock||0)}));
-renderProducts();
-productBox.insertAdjacentHTML('afterbegin',`<p class="notice">Products Database-ல் இருந்து பெற முடியவில்லை. சேமிக்கப்பட்ட பொருட்கள் காட்டப்படுகின்றன. Error: ${safeText(error.message)}</p>`);
-updateCartCount();renderCart();return;
-}
-if(Array.isArray(data)&&data.length>0){
-products=data.map(p=>({...p,category:p.category||'Home Essentials',quantity:p.quantity||p.unit||'1 item',price:Number(p.price||0),stock:Number(p.stock||0),emoji:p.emoji||'🧺'}));
-}else{products=defaults;}
-saveLocal();renderProducts();renderCart();updateCartCount();
-}catch(error){
-console.error('Products loading exception:',error);
-let cached=load('chandra_products',defaults);
-if(!Array.isArray(cached)||cached.length===0)cached=defaults;
-products=cached;renderProducts();renderCart();updateCartCount();
-productBox.insertAdjacentHTML('afterbegin',`<p class="notice">Products ஏற்றுவதில் பிழை: ${safeText(error.message||'Unknown error')}</p>`);
-}
+  const productBox=document.getElementById('products');
+  productBox.innerHTML='<p class="muted">பொருட்கள் ஏற்றப்படுகின்றன...</p>';
+
+  try{
+    const {data,error}=await db
+      .from('products')
+      .select('*')
+      .order('created_at',{ascending:true});
+
+    if(error) throw error;
+
+    if(!Array.isArray(data)){
+      throw new Error('Products data கிடைக்கவில்லை');
+    }
+
+    products=data.map(p=>({
+      ...p,
+      category:p.category||'Home Essentials',
+      quantity:p.quantity||p.unit||'1 item',
+      price:Number(p.price||0),
+      stock:Number(p.stock||0),
+      emoji:p.emoji||'🧺'
+    }));
+
+    renderProducts();
+    renderCart();
+    updateCartCount();
+
+  }catch(error){
+    console.error('Supabase Products Error:',error);
+    products=[];
+    productBox.innerHTML=
+      `<p class="notice">Products ஏற்ற முடியவில்லை: ${safeText(error.message)}</p>`;
+    renderCart();
+    updateCartCount();
+  }
 }
 
 function add(id){
