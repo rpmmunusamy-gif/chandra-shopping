@@ -69,9 +69,25 @@ module.exports = async (req, res) => {
       .select("*")
       .in("id", ids);
 
-    if (error || !products || products.length !== ids.length) {
-      throw new Error("Product verification failed");
-    }
+    if (error) {
+  console.error("Product Lookup Error:", error);
+  throw new Error("Supabase Error: " + error.message);
+}
+
+if (!products || products.length !== ids.length) {
+  console.error("Product ID Mismatch:", {
+    requestedIds: ids,
+    foundCount: products ? products.length : 0,
+    requestedCount: ids.length
+  });
+
+  throw new Error(
+    "Product ID mismatch. Requested: " +
+    ids.length +
+    ", Found: " +
+    (products ? products.length : 0)
+  );
+}
 
     let subtotal = 0;
     const verifiedItems = [];
