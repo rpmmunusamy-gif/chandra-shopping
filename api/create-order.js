@@ -209,7 +209,7 @@ if (!products || products.length !== ids.length) {
 
     return res.status(200).json({
       success: true,
-      keyId: process.env.RAZORPAY_KEY_ID,
+      keyId: process.env.RAZORPAY_TEST_KEY_ID,
       orderId: order.id,
       dbOrderId,
       amount: order.amount,
