@@ -53,9 +53,9 @@ module.exports = async (req, res) => {
     }
 
     const razorpay = new Razorpay({
-      key_id: process.env.RAZORPAY_KEY_ID,
-      key_secret: process.env.RAZORPAY_KEY_SECRET
-    });
+  keyId: process.env.RAZORPAY_TEST_KEY_ID,
+  key_secret: process.env.RAZORPAY_TEST_KEY_SECRET
+});
 
     const supabase = createClient(
       process.env.SUPABASE_URL,
