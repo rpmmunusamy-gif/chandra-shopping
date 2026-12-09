@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ta">
 <head>
@@ -7,6 +8,7 @@
 <meta name="description" content="CHANDRA HOME BATTER AND HOME THINGS">
 <link rel="manifest" href="manifest.json">
 <title>CHANDRA HOME BATTER AND HOME THINGS</title>
+
 <style>
 :root{--g:#176b45;--l:#eaf5ee;--ink:#183126;--muted:#66756d;--line:#dce8df}
 *{box-sizing:border-box}
@@ -46,19 +48,16 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 .checkout-summary{background:#eaf5ee;border:1px solid #c8dfcf;border-radius:12px;padding:14px;margin:12px 0}
 .checkout-summary .row{padding:7px 0;border-bottom:1px solid #d5e7d9}
 .checkout-summary .grand-total{font-size:19px;font-weight:800;color:#176b45;border:0;padding-top:12px}
-@media(max-width:420px){
-.product-admin{grid-template-columns:1fr}
-.full{grid-column:auto}
-.admin-product{grid-template-columns:50px 1fr}
-.admin-actions{grid-column:2}
-}
+@media(max-width:420px){.product-admin{grid-template-columns:1fr}.full{grid-column:auto}.admin-product{grid-template-columns:50px 1fr}.admin-actions{grid-column:2}}
 </style>
 </head>
+
 <body>
 <header>
 <h1>🛍️ CHANDRA HOME BATTER AND HOME THINGS</h1>
 <p>தமிழ்நாடு டெலிவரி · தரமான பொருட்கள்</p>
 </header>
+
 <nav>
 <button class="tab active" data-view="shop">கடைக்கு செல்ல</button>
 <button class="tab" data-view="cart">Cart (<span id="cartCount">0</span>)</button>
@@ -66,6 +65,7 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 <button class="tab" data-view="admin">Admin</button>
 <button class="tab" data-view="support">உதவி / புகார்</button>
 </nav>
+
 <main>
 <div id="shop">
 <div class="hero">
@@ -83,6 +83,7 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 <div class="row"><b>பொருட்களின் மொத்தம்</b><strong id="total">₹0</strong></div>
 <div class="muted" id="deliverySummary">GPS Location கிடைத்ததும் டெலிவரி கட்டணம் கணக்கிடப்படும்.</div>
 </section>
+
 <h2>Checkout</h2>
 <section class="panel">
 <label>வாடிக்கையாளர் பெயர்</label>
@@ -91,14 +92,16 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 <input id="custPhone" inputmode="tel" placeholder="10 இலக்க மொபைல் எண்">
 <label>முழு முகவரி</label>
 <textarea id="custAddress" rows="3" placeholder="வீட்டு எண், தெரு, பகுதி, நகரம், PIN"></textarea>
+
 <button class="secondary" id="getCustomerLocation" type="button">📍 Use Current Location / GPS பெற</button>
 <p id="locationStatus" class="muted">Delivery-க்காக GPS Location பெறவும்.</p>
+
 <label>Delivery Area</label>
 <select id="deliveryArea">
 <option value="chennai">சென்னை – Local Delivery</option>
 <option value="tamilnadu">சென்னைக்கு வெளியே – Tamil Nadu Courier</option>
 </select>
-<p class="muted">சென்னைக்குள் கடையிலிருந்து தூரத்தின் அடிப்படையில் கட்டணம். தமிழ்நாட்டின் மற்ற பகுதிகளுக்கு Courier Charge தனியாக Admin தெரிவிப்பார்.</p>
+<p class="muted">தமிழ்நாட்டின் மற்ற பகுதிகளுக்கு Courier Charge தனியாக Admin தெரிவிப்பார்.</p>
 
 <div class="checkout-summary">
 <h3 style="margin:0 0 8px">🧾 Checkout கட்டண விவரம்</h3>
@@ -112,14 +115,18 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 <label>Payment முறை</label>
 <select id="payment">
 <option value="COD">Cash on Delivery</option>
-<option value="UPI">UPI / Google Pay / PhonePe</option>
+<option value="UPI">Razorpay – UPI / Google Pay / PhonePe / Card</option>
 </select>
-<div class="notice">UPI தேர்வு செய்தால் UPI செயலியில் பணம் செலுத்தும் திரை திறக்கும். பணம் பெற்றதை உறுதிப்படுத்திய பிறகே ஆர்டரை உறுதிசெய்யவும்.</div>
+
+<div class="notice">UPI தேர்வு செய்தால் பாதுகாப்பான Razorpay Checkout திறக்கும். அதில் UPI, Google Pay, PhonePe, Card போன்ற முறைகளில் பணம் செலுத்தலாம். Payment வெற்றிகரமாக உறுதிசெய்யப்பட்ட பிறகே ஆர்டர் Paid ஆகும்.</div>
 <button class="primary" id="placeOrder">ஆர்டர் செய்யவும்</button>
 </section>
 </div>
 
-<div id="orders" class="hidden"><h2>எனது ஆர்டர்கள்</h2><div id="orderList"></div></div>
+<div id="orders" class="hidden">
+<h2>எனது ஆர்டர்கள்</h2>
+<div id="orderList"></div>
+</div>
 
 <div id="support" class="hidden">
 <section class="panel">
@@ -144,6 +151,7 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 <button class="primary" id="adminLogin">Admin Login</button>
 <button class="secondary hidden" id="adminLogout">Logout</button>
 <p id="adminAuthMessage" class="muted"></p>
+
 <div id="adminArea" class="hidden">
 <h3>புதிய பொருள் சேர்க்க / திருத்த</h3>
 <div class="product-admin">
@@ -158,7 +166,8 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 <button class="primary" id="saveProduct">Add Product</button>
 <button class="secondary hidden" id="cancelEdit">Cancel Edit</button>
 <h3>Products – Edit / Delete</h3><div id="productManager"></div>
-<hr><h3>விலை மாற்றம்</h3><div id="priceEditor"></div>
+<hr>
+<h3>விலை மாற்றம்</h3><div id="priceEditor"></div>
 <button class="primary" id="savePrices">விலைகளைச் சேமிக்க</button>
 <p class="notice">Local Delivery கட்டணம் தானாக கணக்கிடப்படும். Tamil Nadu Courier Charge ஒவ்வொரு ஆர்டருக்கும் Admin தனியாக உள்ளிட வேண்டும்.</p>
 <h3>பெறப்பட்ட ஆர்டர்கள்</h3><div id="adminOrders"></div>
@@ -168,9 +177,14 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 </div>
 </main>
 
-<footer>WhatsApp ஆர்டர் உதவி: 9092441355 · UPI: rpmmunusamy2@ybl<br>CHANDRA HOME BATTER AND HOME THINGS</footer>
+<footer>
+WhatsApp ஆர்டர் உதவி: 9092441355 · UPI: rpmmunusamy2@ybl<br>
+CHANDRA HOME BATTER AND HOME THINGS
+</footer>
 
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL='https://jmtwudcbxlrxzutjyrat.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_5XSTadgNuUgtn9vqk3gAxw_I-u9f9RW';
@@ -190,13 +204,14 @@ let products=load('chandra_products',defaults);
 let cart=load('chandra_cart',{});
 let orders=load('chandra_orders',[]);
 let fee=0,pendingPhoto='',adminSession=null,customerGPS=null;
-let deliveryQuote={type:'chennai',distanceKm:null,fee:0,courierPending:false};
+let deliveryQuote={type:'chennai_local',distanceKm:null,fee:0,courierPending:false};
 
 products=products.map(p=>({...p,category:p.category||'Home Essentials',quantity:p.quantity||p.unit||'1 item',stock:Number(p.stock||0)}));
 
 const money=n=>'₹'+Number(n||0).toFixed(2);
 
 function saveLocal(){
+localStorage.setItem('chandra_products',JSON.stringify(products));
 localStorage.setItem('chandra_cart',JSON.stringify(cart));
 localStorage.setItem('chandra_orders',JSON.stringify(orders));
 localStorage.setItem('chandra_fee',String(fee));
@@ -249,6 +264,7 @@ cart[id]=Math.max(0,(cart[id]||0)+n);
 if(!cart[id])delete cart[id];
 saveLocal();renderCart();updateCartCount();
 }
+
 function haversineKm(a,b){
 const R=6371,toRad=x=>x*Math.PI/180,dLat=toRad(b.lat-a.lat),dLon=toRad(b.lng-a.lng);
 const x=Math.sin(dLat/2)**2+Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLon/2)**2;
@@ -303,7 +319,7 @@ noteElement.textContent='20 KM-க்கு மேல் உள்ளது. Del
 }else{
 chargeElement.textContent=money(feeNow);
 grandElement.textContent=money(grandTotal);
-noteElement.textContent=sub>=499?'₹499 அல்லது அதற்கு மேல் வாங்கியதால் இலவச டெலிவரி.':'கடையிலிருந்து GPS தூரத்தின் அடிப்படையில் Delivery Charge கணக்கிடப்பட்டுள்ளது.';
+noteElement.textContent=sub>=499?'₹499 அல்லது அதற்கு மேல் வாங்கியதால் இலவச டெலிவரி.':'GPS தூரத்தின் அடிப்படையில் Delivery Charge கணக்கிடப்பட்டுள்ளது.';
 }
 }
 }
@@ -320,7 +336,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.view))
 
 document.getElementById('getCustomerLocation').onclick=()=>{
 const s=document.getElementById('locationStatus');
-if(!navigator.geolocation){s.textContent='Browser-ல் GPS வசதி இல்லை. Address உள்ளிடவும்.';return;}
+if(!navigator.geolocation){s.textContent='Browser-ல் GPS வசதி இல்லை.';return;}
 s.textContent='GPS பெறப்படுகிறது…';
 navigator.geolocation.getCurrentPosition(p=>{
 customerGPS={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:Math.round(p.coords.accuracy)};
@@ -338,11 +354,34 @@ const m=String(a||'').match(/GPS:\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/i);
 return m?`https://www.google.com/maps?q=${m[1]},${m[2]}`:'';
 }
 
+function sendOrderWhatsApp(order){
+const lines=order.items.map(i=>`• ${i.name} × ${i.qty} = ₹${(i.price*i.qty).toFixed(2)}`).join('\n');
+const msg=`🛍️ CHANDRA SHOPPING – புதிய ஆர்டர்
+ஆர்டர் எண்: #${order.id}
+வாடிக்கையாளர்: ${order.name}
+மொபைல்: ${order.phone}
+முகவரி: ${order.address}
+GPS: ${order.gps}
+Google Maps: ${order.maps}
+
+பொருட்கள்:
+${lines}
+
+பொருட்கள் மொத்தம்: ₹${Number(order.subtotal).toFixed(2)}
+Delivery Charge: ₹${Number(order.deliveryFee||0).toFixed(2)}
+மொத்தம்: ₹${Number(order.total).toFixed(2)}
+Payment: ${order.payment}
+Payment Status: ${order.payment==='COD'?'Cash on Delivery':'Paid'}
+நேரம்: ${order.created}`;
+window.location.href='https://wa.me/919092441355?text='+encodeURIComponent(msg);
+}
+
 function renderOrders(){
-document.getElementById('orderList').innerHTML=orders.length?orders.slice().reverse().map(o=>`<section class="panel"><b>ஆர்டர் #${safeText(o.id)}</b><p>${safeText(o.name)} · ${safeText(o.phone)}</p><p>${safeText(o.address)}</p><p>${(o.items||[]).map(i=>safeText(i.name)+' × '+i.qty).join(', ')}</p><b>${money(o.total)} · ${safeText(o.payment)} · ${safeText(o.status)}</b></section>`).join(''):'<p class="muted">இந்த போனில் சமீபத்திய ஆர்டர் இல்லை.</p>';
+document.getElementById('orderList').innerHTML=orders.length?orders.slice().reverse().map(o=>`<section class="panel"><b>ஆர்டர் #${safeText(o.id)}</b><p>${safeText(o.name)} · ${safeText(o.phone)}</p><p>${safeText(o.address)}</p><p>${(o.items||[]).map(i=>safeText(i.name)+' × '+i.qty).join(', ')}</p><b>${money(o.total)} · ${safeText(o.payment)} · ${safeText(o.status)}</b><p>Payment Status: ${safeText(o.paymentStatus||'Pending')}</p></section>`).join(''):'<p class="muted">இந்த போனில் சமீபத்திய ஆர்டர் இல்லை.</p>';
 }
 
 document.getElementById('placeOrder').onclick=async()=>{
+const btn=document.getElementById('placeOrder');
 const name=document.getElementById('custName').value.trim();
 const phone=document.getElementById('custPhone').value.trim();
 const address=document.getElementById('custAddress').value.trim();
@@ -351,53 +390,159 @@ const payment=document.getElementById('payment').value;
 if(!name||!address||phone.replace(/\D/g,'').length<10){alert('பெயர், சரியான மொபைல் எண், முகவரி நிரப்பவும்.');return;}
 if(!customerGPS){alert('முதலில் GPS Location பெறுங்கள்.');return;}
 
-const items=products.filter(p=>cart[p.id]).map(p=>({name:p.name,qty:cart[p.id],price:p.price}));
-if(!items.length){alert('Cart காலியாக உள்ளது.');return;}
+const selected=products.filter(p=>cart[p.id]);
+if(!selected.length){alert('Cart காலியாக உள்ளது.');return;}
 
-const orderQuote={...getDeliveryQuote()};
-if(orderQuote.courierPending&&orderQuote.type==='chennai_local'&&!confirm('20 KM-க்கு மேல் உள்ளது. Delivery Charge-ஐ Admin பின்னர் உறுதி செய்வார். தொடரவா?'))return;
+const items=selected.map(p=>({id:p.id,quantity:cart[p.id],name:p.name,qty:cart[p.id],price:Number(p.price)}));
+const quote=getDeliveryQuote();
 
-const w=window.open('about:blank','_blank');
-if(!w){alert('WhatsApp திறக்க Popup அனுமதி தேவை.');return;}
+if(quote.type==='tamilnadu_courier'){
+alert('Tamil Nadu Courier Charge Admin உறுதி செய்ய வேண்டும். தற்போது COD மூலம் ஆர்டர் செய்யவும்.');
+if(payment==='UPI')return;
+}
+if(quote.courierPending&&quote.type==='chennai_local'){
+alert('20 KM-க்கு மேல் உள்ளது. Delivery Charge Admin உறுதி செய்ய வேண்டும். தற்போது COD மூலம் ஆர்டர் செய்யவும்.');
+if(payment==='UPI')return;
+}
 
-const sub=total(),deliveryFee=orderQuote.fee||0,amount=sub+deliveryFee,id=Date.now().toString().slice(-7);
+const sub=total();
+const deliveryFee=quote.fee||0;
+const amount=sub+deliveryFee;
 const maps=`https://www.google.com/maps?q=${customerGPS.lat},${customerGPS.lng}`;
 const fullAddress=`${address}\nGPS: ${customerGPS.lat}, ${customerGPS.lng} (Accuracy ±${customerGPS.accuracy}m)\nMaps: ${maps}`;
 const created=new Date().toLocaleString('ta-IN');
-const detail={delivery_type:orderQuote.type,delivery_fee:deliveryFee,distance_km:orderQuote.distanceKm};
-const order={id,name,phone,address:fullAddress,payment,total:amount,items,status:'Pending',created,...detail};
 
-const {error}=await db.from('orders').insert({id,customer_name:name,phone,address:fullAddress,payment,total:amount,items,status:'Pending',...detail});
-if(error){w.close();alert('ஆர்டர் Database-ல் சேமிக்கப்படவில்லை. Supabase-ல் Delivery columns SQL இயக்கியுள்ளீர்களா? '+error.message);return;}
+btn.disabled=true;
+btn.textContent='ஆர்டர் பதிவு செய்கிறது...';
 
+try{
+if(payment==='COD'){
+const id=Date.now().toString().slice(-7);
+const detail={delivery_type:quote.type,delivery_fee:deliveryFee,distance_km:quote.distanceKm};
+const {error}=await db.from('orders').insert({
+id,customer_name:name,phone,address:fullAddress,payment:'COD',
+total:amount,items:items.map(i=>({name:i.name,qty:i.qty,price:i.price})),
+status:'Pending',...detail,payment_status:'pending'
+});
+if(error)throw new Error('Database Order Error: '+error.message);
+
+const order={id,name,phone,address:fullAddress,payment:'COD',total:amount,subtotal:sub,deliveryFee,items,status:'Pending',created,gps:`${customerGPS.lat}, ${customerGPS.lng}`,maps,paymentStatus:'pending'};
 orders.push(order);cart={};saveLocal();renderCart();updateCartCount();
-
-const lines=items.map(i=>`• ${i.name} × ${i.qty} = ₹${(i.price*i.qty).toFixed(2)}`).join('\n');
-const deliveryText=orderQuote.type==='tamilnadu_courier'?'Courier Charge: Admin பின்னர் தெரிவிப்பார்':orderQuote.courierPending?'Delivery Charge: Admin உறுதி செய்ய வேண்டும்':`Delivery Charge: ₹${deliveryFee} (சுமார் ${orderQuote.distanceKm?.toFixed(2)} KM)`;
-const msg=`🛍️ CHANDRA SHOPPING – புதிய ஆர்டர்
-ஆர்டர் எண்: #${id}
-வாடிக்கையாளர்: ${name}
-மொபைல்: ${phone}
-முகவரி: ${address}
-GPS: ${customerGPS.lat}, ${customerGPS.lng}
-Google Maps: ${maps}
-
-பொருட்கள்:
-${lines}
-
-பொருட்கள் மொத்தம்: ₹${sub.toFixed(2)}
-${deliveryText}
-தற்போதைய மொத்தம்: ₹${amount.toFixed(2)}
-Payment: ${payment==='COD'?'Cash on Delivery':'UPI'}
-நேரம்: ${created}`;
-
-w.location.href='https://wa.me/919092441355?text='+encodeURIComponent(msg);
-alert(orderQuote.type==='tamilnadu_courier'?'ஆர்டர் பதிவு செய்யப்பட்டது. Courier Charge-ஐ Admin உறுதி செய்து தெரிவிப்பார்.':'ஆர்டர் பதிவு செய்யப்பட்டது. WhatsApp திறந்ததும் Send அழுத்தவும்.');
-
-if(payment==='UPI'&&orderQuote.type==='chennai_local'&&!orderQuote.courierPending){
-location.href=`upi://pay?pa=rpmmunusamy2%40ybl&pn=CHANDRA%20SHOPPING&am=${amount.toFixed(2)}&cu=INR&tn=Order%20${id}`;
+alert('COD ஆர்டர் பதிவு செய்யப்பட்டது. WhatsApp திறக்கப்படும்.');
+sendOrderWhatsApp(order);
+return;
 }
+
+/* RAZORPAY TEST CHECKOUT */
+if(typeof Razorpay==='undefined')throw new Error('Razorpay Checkout ஏற்றப்படவில்லை. இணைய இணைப்பைச் சரிபார்க்கவும்.');
+
+const response=await fetch('/api/create-order',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+items:items.map(i=>({id:i.id,quantity:i.quantity})),
+latitude:customerGPS.lat,
+longitude:customerGPS.lng,
+customer_name:name,
+phone,
+address:fullAddress
+})
+});
+
+const result=await response.json();
+if(!response.ok||!result.success)throw new Error(result.message||'Razorpay Order உருவாக்க முடியவில்லை.');
+if(!result.keyId||!result.orderId||!result.amount)throw new Error('Razorpay பதிலில் தேவையான விவரங்கள் இல்லை.');
+
+btn.textContent='Razorpay திறக்கப்படுகிறது...';
+
+const options={
+key:result.keyId,
+amount:result.amount,
+currency:result.currency||'INR',
+name:'CHANDRA SHOPPING',
+description:'CHANDRA HOME BATTER AND HOME THINGS',
+order_id:result.orderId,
+prefill:{name,contact:phone},
+notes:{customer_address:fullAddress},
+theme:{color:'#176b45'},
+modal:{
+ondismiss:function(){
+btn.disabled=false;
+btn.textContent='ஆர்டர் செய்யவும்';
+alert('Payment முடிக்கப்படவில்லை. பணம் செலுத்தியிருந்தால் மீண்டும் முயற்சிக்காமல் Admin-ஐ தொடர்பு கொள்ளுங்கள்.');
+}
+},
+handler:async function(paymentResult){
+try{
+const verifyResponse=await fetch('/api/verify-payment',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+razorpay_order_id:paymentResult.razorpay_order_id,
+razorpay_payment_id:paymentResult.razorpay_payment_id,
+razorpay_signature:paymentResult.razorpay_signature
+})
+});
+const verifyData=await verifyResponse.json();
+if(!verifyResponse.ok||!verifyData.success){
+alert('Payment verification முடியவில்லை. Payment ID: '+paymentResult.razorpay_payment_id+' . Admin-ஐ தொடர்பு கொள்ளுங்கள்.');
+return;
+}
+
+const orderId=verifyData.orderId||result.databaseOrderId||result.dbOrderId||result.orderId;
+const finalTotal=Number(result.total??amount);
+const finalSub=Number(result.subtotal??sub);
+const finalFee=Number(result.deliveryFee??deliveryFee);
+
+const order={
+id:orderId,
+name,phone,address:fullAddress,
+payment:'Razorpay',
+total:finalTotal,
+subtotal:finalSub,
+deliveryFee:finalFee,
+items:(result.items||items).map(i=>({name:i.name,qty:i.quantity||i.qty,price:Number(i.price)})),
+status:'Pending',
+created,
+gps:`${customerGPS.lat}, ${customerGPS.lng}`,
+maps,
+paymentStatus:'paid'
+};
+
+orders.push(order);
+cart={};
+saveLocal();
+renderCart();
+updateCartCount();
+alert('Payment வெற்றிகரமாக உறுதிசெய்யப்பட்டது! உங்கள் ஆர்டர் பதிவு செய்யப்பட்டது.');
+sendOrderWhatsApp(order);
 show('orders');
+
+}catch(err){
+console.error('Payment verification error:',err);
+alert('Payment முடிந்தது. ஆனால் verification பதில் கிடைக்கவில்லை. Payment ID-ஐ சேமித்து Admin-ஐ தொடர்பு கொள்ளுங்கள்.');
+}finally{
+btn.disabled=false;
+btn.textContent='ஆர்டர் செய்யவும்';
+}
+}
+};
+
+const razorpayCheckout=new Razorpay(options);
+razorpayCheckout.on('payment.failed',function(response){
+console.error('Razorpay Payment Failed:',response.error);
+alert('Payment தோல்வியடைந்தது: '+(response.error.description||'மீண்டும் முயற்சிக்கவும்'));
+btn.disabled=false;
+btn.textContent='ஆர்டர் செய்யவும்';
+});
+razorpayCheckout.open();
+
+}catch(error){
+console.error('Place Order Error:',error);
+alert('ஆர்டர் பிழை: '+error.message);
+btn.disabled=false;
+btn.textContent='ஆர்டர் செய்யவும்';
+}
 };
 
 function setAdminState(session){
@@ -445,15 +590,12 @@ async function saveOrderDeliveryFee(id,phone){
 const input=document.getElementById('df_'+id);
 const feeValue=Number(input?.value);
 if(!Number.isFinite(feeValue)||feeValue<0){alert('சரியான Delivery Charge உள்ளிடவும்.');return;}
-
 const {data:o,error:readErr}=await db.from('orders').select('total,delivery_fee,delivery_type').eq('id',id).single();
 if(readErr){alert('Order விவரம் பெற முடியவில்லை: '+readErr.message);return;}
-
 const oldFee=Number(o.delivery_fee||0);
 const newTotal=Number(o.total||0)-oldFee+feeValue;
 const {error}=await db.from('orders').update({delivery_fee:feeValue,total:newTotal}).eq('id',id);
 if(error){alert('Delivery Charge சேமிக்க முடியவில்லை: '+error.message);return;}
-
 const d=String(phone||'').replace(/\D/g,'');
 const n=d.length===10?'91'+d:d;
 const msg=`வணக்கம்! CHANDRA SHOPPING Order #${id}\nஉங்கள் Delivery / Courier Charge: ₹${feeValue}\nபுதிய மொத்தம்: ₹${newTotal.toFixed(2)}\nநன்றி.`;
@@ -487,7 +629,8 @@ const m=mapsLinkFromAddress(o.address);
 return `<section class="panel">
 <b>Order #${safeText(o.id)} – ${safeText(o.customer_name||'Customer')}</b>
 <p>${safeText(o.phone||'')} · ${safeText(o.payment||'')} · ${money(o.total)}</p>
-<p>${(o.items||[]).map(i=>safeText(i.name)+' × '+i.qty).join('<br>')}</p>
+<p><b>Payment Status:</b> ${safeText(o.payment_status||'pending')}</p>
+<p>${(o.items||[]).map(i=>safeText(i.name)+' × '+(i.qty||i.quantity||1)).join('<br>')}</p>
 <p style="white-space:pre-line">${safeText(o.address||'')}</p>
 ${m?`<a href="${m}" target="_blank">📍 Google Maps</a>`:''}
 <p><b>Delivery:</b> ${o.delivery_type==='tamilnadu_courier'?'Tamil Nadu Courier':o.delivery_type==='chennai_local'?'Chennai Local':'Old Order'} · ${o.distance_km?Number(o.distance_km).toFixed(2)+' KM':''}</p>
@@ -535,7 +678,6 @@ const category=document.getElementById('productCategory').value;
 const quantity=document.getElementById('productQuantity').value.trim();
 const price=Number(document.getElementById('productPrice').value);
 const stock=Number(document.getElementById('productStock').value);
-
 if(!name||!quantity||document.getElementById('productPrice').value===''||document.getElementById('productStock').value===''||price<0||stock<0){
 alert('Product Name, Quantity, Price, Stock சரியாக நிரப்பவும்.');return;
 }
