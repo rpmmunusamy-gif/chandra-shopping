@@ -66,7 +66,15 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 <button class="tab" data-view="support">உதவி / புகார்</button>
 <button class="tab" data-view="tracking">📦 Track Order</button>
 </nav>
-<main>
+<div id="tracking" class="hidden">
+  <h2>📦 உங்கள் ஆர்டரை Track செய்யுங்கள்</h2>
+  <label>Order ID</label>
+  <input id="trackOrderId" type="text" placeholder="Order ID உள்ளிடவும்">
+  <label>Mobile Number</label>
+  <input id="trackPhone" type="tel" placeholder="Mobile Number உள்ளிடவும்">
+  <button class="primary" onclick="trackCustomerOrder()">Track Order</button>
+  <div id="trackingResult"></div>
+</div><main>
 <div id="shop">
 <div class="hero">
 <h2>வீட்டிலேயே தயாரிக்கும் இட்லி & தோசை மாவு</h2>
@@ -868,7 +876,45 @@ updateCartCount();
 
 if('serviceWorker'in navigator){
 navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
+}async function trackCustomerOrder() {
+  const orderId = document.getElementById('trackOrderId').value.trim();
+  const phone = document.getElementById('trackPhone').value.replace(/\D/g, '');
+  const result = document.getElementById('trackingResult');
+
+  if (!orderId || phone.length !== 10) {
+    result.textContent = 'சரியான Order ID மற்றும் 10 இலக்க Mobile Number உள்ளிடுங்கள்.';
+    return;
+  }
+
+  result.textContent = 'ஆர்டர் தேடப்படுகிறது...';
+
+  const { data: order, error } = await db
+    .from('orders')
+    .select('*')
+    .eq('id', orderId)
+    .eq('phone', phone)
+    .maybeSingle();
+
+  if (error) {
+    result.textContent = 'ஆர்டர் தேட முடியவில்லை: ' + error.message;
+    return;
+  }
+
+  if (!order) {
+    result.textContent = 'Order ID அல்லது Mobile Number பொருந்தவில்லை.';
+    return;
+  }
+
+  result.innerHTML = `
+    <section class="panel">
+      <h3>📦 உங்கள் ஆர்டர் விவரம்</h3>
+      <p>Order ID: #${safeText(order.id)}</p>
+      <p>பெயர்: ${safeText(order.customer_name || '')}</p>
+      <p>மொத்தம்: ₹${Number(order.total || 0).toFixed(2)}</p>
+      <h3>Order Status: ${safeText(order.status || 'Pending')}</h3>
+      <p>நன்றி! CHANDRA HOME BATTER AND HOME THINGS</p>
+    </section>`;
+   }
 </script>
 </body>
 </html>
