@@ -503,9 +503,23 @@ if(payment==='BHARATPE'){
   renderCart();
   updateCartCount();
 
-  alert('Order பதிவு செய்யப்பட்டது. BharatPe மூலம் பணம் செலுத்துங்கள். பணம் வந்ததை Admin உறுதிப்படுத்திய பிறகு Paid என மாற்றப்படும்.');
+  alert('Order பதிவு செய்யப்பட்டது. கீழே உள்ள BharatPe QR Code-ஐ Scan செய்து பணம் செலுத்துங்கள்.');
 
-  window.location.href=upiLink;
+const qrBox=document.createElement('div');
+qrBox.style.cssText='position:fixed;inset:0;background:#000b;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;';
+
+qrBox.innerHTML=`
+<div style="background:white;padding:20px;border-radius:16px;text-align:center;width:100%;max-width:360px;color:#183126">
+<h3>BharatPe Payment</h3>
+<p>Order ID: #${id}</p>
+<img src="/Image.jpg" alt="BharatPe QR Code" style="width:100%;max-width:280px;height:auto">
+<p><b>Amount: ₹${amount.toFixed(2)}</b></p>
+<p style="font-size:12px">UPI ID: BHARATPE2W0N0Y9W5P45405@unitype</p>
+<button id="closeBharatQR" style="background:#176b45;color:white;padding:12px;border:0;border-radius:8px;width:100%">Close</button>
+</div>`;
+
+document.body.appendChild(qrBox);
+document.getElementById('closeBharatQR').onclick=()=>qrBox.remove();
   return;
 }
 
