@@ -124,6 +124,7 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
 <select id="payment">
 <option value="COD">Cash on Delivery</option>
 <option value="UPI">Razorpay – UPI / Google Pay / PhonePe / Card</option>
+<option value="BHARATPE">BharatPe UPI / QR Payment</option>
 </select>
 
 <div class="notice">UPI தேர்வு செய்தால் பாதுகாப்பான Razorpay Checkout திறக்கும். அதில் UPI, Google Pay, PhonePe, Card போன்ற முறைகளில் பணம் செலுத்தலாம். Payment வெற்றிகரமாக உறுதிசெய்யப்பட்ட பிறகே ஆர்டர் Paid ஆகும்.</div>
@@ -456,6 +457,56 @@ orders.push(order);cart={};saveLocal();renderCart();updateCartCount();
 alert('COD ஆர்டர் பதிவு செய்யப்பட்டது. WhatsApp திறக்கப்படும்.');
 sendOrderWhatsApp(order);
 return;
+}
+
+<!-- BHARATPE PAYMENT -->
+if(payment==='BHARATPE'){
+  const id=Date.now().toString().slice(-7);
+  const upiId='BHARATPE2W0N0Y9W5P45405@unitype';
+  const upiLink=`upi://pay?pa=${upiId}&pn=${encodeURIComponent('MUNUSAMY P')}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent('CHANDRA Order '+id)}`;
+
+  const detail={
+    delivery_type:quote.type,
+    delivery_fee:deliveryFee,
+    distance_km:quote.distanceKm
+  };
+
+  const {error}=await db.from('orders').insert({
+    id,
+    customer_name:name,
+    phone,
+    address:fullAddress,
+    payment:'BharatPe UPI',
+    total:amount,
+    items:items.map(i=>({name:i.name,qty:i.qty,price:i.price})),
+    status:'Pending',
+    ...detail,
+    payment_status:'pending'
+  });
+
+  if(error) throw new Error('Order பதிவு பிழை: '+error.message);
+
+  const order={
+    id,name,phone,address:fullAddress,
+    payment:'BharatPe UPI',
+    total:amount,
+    subtotal:sub,
+    deliveryFee,
+    items,
+    status:'Pending',
+    payment_status:'pending'
+  };
+
+  orders.push(order);
+  cart={};
+  saveLocal();
+  renderCart();
+  updateCartCount();
+
+  alert('Order பதிவு செய்யப்பட்டது. BharatPe மூலம் பணம் செலுத்துங்கள். பணம் வந்ததை Admin உறுதிப்படுத்திய பிறகு Paid என மாற்றப்படும்.');
+
+  window.location.href=upiLink;
+  return;
 }
 
 /* RAZORPAY TEST CHECKOUT */
