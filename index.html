@@ -588,20 +588,94 @@ await db.auth.signOut();setAdminState(null);
 document.getElementById('adminAuthMessage').textContent='Logout செய்யப்பட்டது.';
 };
 
-async function updateOrderStatus(id,status){
-const {data:o}=await db.from('orders').select('*').eq('id',id).single();
-const w=window.open('about:blank','_blank');
-const {error}=await db.from('orders').update({status}).eq('id',id);
-if(error){if(w)w.close();alert('Status மாற்ற முடியவில்லை: '+error.message);return;}
-await renderAdmin();
-if(status==='Accepted'&&o.status!=='Accepted'){
-const d=String(o.phone||'').replace(/\D/g,'');
-const n=d.length===10?'91'+d:d;
-const msg=`🛍️ CHANDRA SHOPPING\nவணக்கம் ${o.customer_name||'Customer'}! உங்கள் ஆர்டர் #${id} ஏற்றுக்கொள்ளப்பட்டது. விரைவில் டெலிவரி செய்கிறோம். நன்றி!`;
-if(n&&w)w.location.href='https://wa.me/'+n+'?text='+encodeURIComponent(msg);
-else if(w)w.close();
+
+const ORDER_STATUS_MESSAGES = {
+  Pending: 'உங்கள் ஆர்டர் பெறப்பட்டுள்ளது.',
+  Accepted: 'உங்கள் ஆர்டர் ஏற்றுக்கொள்ளப்பட்டது.',
+  Preparing: 'உங்கள் ஆர்டர் தயாராகிக் கொண்டிருக்கிறது.',
+  'Out for Delivery': 'உங்கள் ஆர்டர் டெலிவரிக்காக அனுப்பப்பட்டுள்ளது.',
+  Delivered: 'உங்கள் ஆர்டர் வெற்றிகரமாக டெலிவரி செய்யப்பட்டது. நன்றி!',
+  Cancelled: 'உங்கள் ஆர்டர் ரத்து செய்யப்பட்டுள்ளது.'
+};
+
+
+async function updateOrderStatus(id, status) {
+  const sendUpdate = confirm(
+    'Order Status: ' + status +
+    '\n\nCustomer-க்கு WhatsApp Update அனுப்ப வேண்டுமா?'
+  );
+
+  // Popup blocker வராமல் முன்கூட்டியே திறக்கப்படுகிறது.
+  const waWindow = sendUpdate
+    ? window.open('about:blank', '_blank')
+    : null;
+
+  try {
+    const { data: o, error: readError } = await db
+      .from('orders')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (readError || !o) {
+      if (waWindow) waWindow.close();
+      alert('Order விவரம் கிடைக்கவில்லை: ' + (readError?.message || ''));
+      return;
+    }
+
+    if (o.status === status) {
+      if (waWindow) waWindow.close();
+      return;
+    }
+
+    const { error } = await db
+      .from('orders')
+      .update({ status: status })
+      .eq('id', id);
+
+    if (error) {
+      if (waWindow) waWindow.close();
+      alert('Status மாற்ற முடியவில்லை: ' + error.message);
+      return;
+    }
+
+    await renderAdmin();
+
+    if (!sendUpdate) return;
+
+    const phone = String(o.phone || '').replace(/\D/g, '');
+
+    if (!phone) {
+      if (waWindow) waWindow.close();
+      alert('Customer Phone Number கிடைக்கவில்லை.');
+      return;
+    }
+
+    const mobile = phone.length === 10 ? '91' + phone : phone;
+
+    const message =
+      '🛍️ CHANDRA HOME BATTER AND HOME THINGS\n\n' +
+      'வணக்கம் ' + (o.customer_name || 'Customer') + '!\n' +
+      'உங்கள் Order ID: #' + id + '\n\n' +
+      '📦 Order Status: ' + status + '\n' +
+      (ORDER_STATUS_MESSAGES[status] || 'உங்கள் ஆர்டர் நிலை மாற்றப்பட்டுள்ளது.') +
+      '\n\nநன்றி!';
+
+    if (waWindow) {
+      waWindow.location.href =
+        'https://wa.me/' + mobile + '?text=' +
+        encodeURIComponent(message);
+    } else {
+      alert('WhatsApp Popup திறக்கப்படவில்லை. Browser Pop-ups அனுமதிக்கவும்.');
+    }
+
+  } catch (error) {
+    if (waWindow) waWindow.close();
+    console.error('Order Status Error:', error);
+    alert('பிழை ஏற்பட்டுள்ளது: ' + error.message);
+  }
 }
-}
+
 
 async function saveOrderDeliveryFee(id,phone){
 const input=document.getElementById('df_'+id);
@@ -640,7 +714,14 @@ document.getElementById('productManager').innerHTML=products.map(p=>`<div class=
 const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false});
 if(error){document.getElementById('adminOrders').textContent='Orders பிழை: '+error.message;}
 else{
-const states=['Pending','Accepted','Delivered','Cancelled'];
+const states = [
+  'Pending',
+  'Accepted',
+  'Preparing',
+  'Out for Delivery',
+  'Delivered',
+  'Cancelled'
+];
 document.getElementById('adminOrders').innerHTML=(data||[]).map(o=>{
 const m=mapsLinkFromAddress(o.address);
 return `<section class="panel">
