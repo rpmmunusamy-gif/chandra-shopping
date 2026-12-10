@@ -787,6 +787,7 @@ return `<section class="panel">
 <b>Order #${safeText(o.id)} – ${safeText(o.customer_name||'Customer')}</b>
 <p>${safeText(o.phone||'')} · ${safeText(o.payment||'')} · ${money(o.total)}</p>
 <p><b>Payment Status:</b> ${safeText(o.payment_status||'pending')}</p>
+${o.payment==='BharatPe UPI' && o.payment_status!=='paid' ? `<button class="secondary" onclick="markPaymentReceived('${safeText(o.id)}')">Payment Received / Mark as Paid</button>` : ''}
 <p>${(o.items||[]).map(i=>safeText(i.name)+' × '+(i.qty||i.quantity||1)).join('<br>')}</p>
 <p style="white-space:pre-line">${safeText(o.address||'')}</p>
 ${m?`<a href="${m}" target="_blank">📍 Google Maps</a>`:''}
@@ -916,7 +917,21 @@ const {error}=await db.from('support_tickets').update({status}).eq('id',id);
 if(error){alert('புகார் நிலையை மாற்ற முடியவில்லை: '+error.message);return;}
 await renderSupportTickets();alert('புகார் நிலை மாற்றப்பட்டது');
 }
+async function markPaymentReceived(id){
+  if(!confirm('BharatPe பணம் வந்ததை உறுதி செய்துவிட்டீர்களா?')) return;
 
+  const {error}=await db.from('orders')
+    .update({payment_status:'paid'})
+    .eq('id',id);
+
+  if(error){
+    alert('Payment Update தோல்வி: '+error.message);
+    return;
+  }
+
+  alert('Payment Status Paid ஆக மாற்றப்பட்டது!');
+  await renderAdmin();
+}
 (async()=>{
 const {data}=await db.auth.getSession();
 setAdminState(data.session);
