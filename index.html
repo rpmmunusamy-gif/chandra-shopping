@@ -424,11 +424,11 @@ const quote=getDeliveryQuote();
 
 if(quote.type==='tamilnadu_courier'){
 alert('Tamil Nadu Courier Charge Admin உறுதி செய்ய வேண்டும். தற்போது COD மூலம் ஆர்டர் செய்யவும்.');
-if(payment==='UPI')return;
+if(payment!=='COD')return;
 }
 if(quote.courierPending&&quote.type==='chennai_local'){
 alert('20 KM-க்கு மேல் உள்ளது. Delivery Charge Admin உறுதி செய்ய வேண்டும். தற்போது COD மூலம் ஆர்டர் செய்யவும்.');
-if(payment==='UPI')return;
+if(payment!=='COD')return;
 }
 
 const sub=total();
