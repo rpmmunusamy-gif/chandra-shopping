@@ -509,17 +509,25 @@ const qrBox=document.createElement('div');
 qrBox.style.cssText='position:fixed;inset:0;background:#000b;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;';
 
 qrBox.innerHTML=`
-<div style="background:white;padding:20px;border-radius:16px;text-align:center;width:100%;max-width:360px;color:#183126">
+<div style="background:white;padding:20px;border-radius:16px;text-align:center;max-width:350px;margin:60px auto;">
 <h3>BharatPe Payment</h3>
 <p>Order ID: #${id}</p>
-<img src="/Image.jpg" alt="BharatPe QR Code" style="width:100%;max-width:280px;height:auto">
+<img src="/Image.jpg" alt="BharatPe QR Code" style="width:100%;max-width:250px;">
 <p><b>Amount: ₹${amount.toFixed(2)}</b></p>
 <p style="font-size:12px">UPI ID: BHARATPE2W0N0Y9W5P45405@unitype</p>
-<button id="closeBharatQR" style="background:#176b45;color:white;padding:12px;border:0;border-radius:8px;width:100%">Close</button>
+<button 
+id="sendBharatWhatsApp" style="background:#25D366;color:white;padding:12px;border:0;border-radius:8px;width:100%;margin-bottom:10px;">WhatsApp-ல் Order அனுப்பு</button>
+<button id="closeBharatQR" style="background:#176b45;color:white;padding:12px;border:0;border-radius:8px;width:100%;">Close</button>
 </div>`;
-
 document.body.appendChild(qrBox);
+
+document.getElementById('sendBharatWhatsApp').onclick=()=>{
+  sendOrderWhatsApp(order);
+};
+
 document.getElementById('closeBharatQR').onclick=()=>qrBox.remove();
+
+
   return;
 }
 
@@ -995,6 +1003,34 @@ navigator.serviceWorker.register('sw.js').catch(()=>{});
       <p>நன்றி! CHANDRA HOME BATTER AND HOME THINGS</p>
     </section>`;
    }
+  function sendOrderWhatsApp(order){
+  const lines = order.items.map(i =>
+    `• ${i.name} × ${i.qty} = ₹${(i.price*i.qty).toFixed(2)}`
+  ).join('\n');
+
+  let paymentStatus = 'Pending';
+
+  if(order.payment === 'COD'){
+    paymentStatus = 'Cash on Delivery';
+  }else if(order.payment === 'BharatPe UPI'){
+    paymentStatus = 'Pending – BharatPe QR மூலம் பணம் செலுத்த வேண்டும்';
+  }else if(order.paymentStatus === 'paid'){
+    paymentStatus = 'Paid – Payment Verified';
+  }
+
+  const msg = `CHANDRA SHOPPING – புதிய ஆர்டர்
+ஆர்டர் எண்: #${order.id}
+வாடிக்கையாளர்: ${order.name}
+மொபைல்: ${order.phone}
+முகவரி: ${order.address}
+பொருட்கள்:
+${lines}
+மொத்தம்: ₹${Number(order.total).toFixed(2)}
+Payment: ${order.payment}
+Payment Status: ${paymentStatus}`;
+
+  window.open('https://wa.me/919092441355?text=' + encodeURIComponent(msg), '_blank');
+}
 </script>
 </body>
 </html>
