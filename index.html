@@ -964,7 +964,7 @@ updateCartCount();
 
 if('serviceWorker'in navigator){
 navigator.serviceWorker.register('sw.js').catch(()=>{});
-
+}
 async function trackCustomerOrder() {
   const orderId = document.getElementById('trackOrderId').value.trim();
   const phone = document.getElementById('trackPhone').value.replace(/\D/g, '');
