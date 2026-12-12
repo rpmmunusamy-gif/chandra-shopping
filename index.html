@@ -964,7 +964,8 @@ updateCartCount();
 
 if('serviceWorker'in navigator){
 navigator.serviceWorker.register('sw.js').catch(()=>{});
-}async function trackCustomerOrder() {
+
+async function trackCustomerOrder() {
   const orderId = document.getElementById('trackOrderId').value.trim();
   const phone = document.getElementById('trackPhone').value.replace(/\D/g, '');
   const result = document.getElementById('trackingResult');
@@ -976,17 +977,17 @@ navigator.serviceWorker.register('sw.js').catch(()=>{});
 
   result.textContent = 'ஆர்டர் தேடப்படுகிறது...';
 
-  const { data: order, error } = await db
-    .from('orders')
-    .select('*')
-    .eq('id', orderId)
-    .eq('phone', phone)
-    .maybeSingle();
+  const { data, error } = await db.rpc('track_customer_order', {
+    p_order_id: orderId,
+    p_phone: phone
+  });
 
   if (error) {
     result.textContent = 'ஆர்டர் தேட முடியவில்லை: ' + error.message;
     return;
   }
+
+  const order = data?.[0];
 
   if (!order) {
     result.textContent = 'Order ID அல்லது Mobile Number பொருந்தவில்லை.';
@@ -996,13 +997,14 @@ navigator.serviceWorker.register('sw.js').catch(()=>{});
   result.innerHTML = `
     <section class="panel">
       <h3>📦 உங்கள் ஆர்டர் விவரம்</h3>
-      <p>Order ID: #${safeText(order.id)}</p>
+      <p>Order ID: #${safeText(order.order_id)}</p>
       <p>பெயர்: ${safeText(order.customer_name || '')}</p>
       <p>மொத்தம்: ₹${Number(order.total || 0).toFixed(2)}</p>
-      <h3>Order Status: ${safeText(order.status || 'Pending')}</h3>
+      <h3>Order Status: ${safeText(order.order_status || 'Pending')}</h3>
       <p>நன்றி! CHANDRA HOME BATTER AND HOME THINGS</p>
     </section>`;
-   }
+}
+
   function sendOrderWhatsApp(order){
   const lines = order.items.map(i =>
     `• ${i.name} × ${i.qty} = ₹${(i.price*i.qty).toFixed(2)}`
