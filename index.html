@@ -823,7 +823,7 @@ return `<section class="panel">
 <b>Order #${safeText(o.id)} – ${safeText(o.customer_name||'Customer')}</b>
 <p>${safeText(o.phone||'')} · ${safeText(o.payment||'')} · ${money(o.total)}</p>
 <p><b>Payment Status:</b> ${safeText(o.payment_status||'pending')}</p>
-${['BharatPe UPI','COD'].includes(o.payment) && o.payment_status!=='paid'? `<button class="secondary" onclick="markPaymentReceived('${safeText(o.id)}')">Payment Received / Mark as Paid</button>` : ''}
+${['BharatPe UPI','COD'].includes(o.payment) && o.payment_status!=='paid' ? `<button class="secondary" onclick="markPaymentReceived('${safeText(o.id)}')">Payment Received / Mark as Paid</button>` : ''}
 <p>${(o.items||[]).map(i=>safeText(i.name)+' × '+(i.qty||i.quantity||1)).join('<br>')}</p>
 <p style="white-space:pre-line">${safeText(o.address||'')}</p>
 ${m?`<a href="${m}" target="_blank">📍 Google Maps</a>`:''}
