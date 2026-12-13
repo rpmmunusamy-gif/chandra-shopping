@@ -787,7 +787,21 @@ const d=String(phone||'').replace(/\D/g,'');
 const n=d.length===10?'91'+d:d;
 return 'https://wa.me/'+n+'?text='+encodeURIComponent('வணக்கம்! CHANDRA SHOPPING Order #'+id+' தொடர்பாக தொடர்பு கொள்கிறோம்.');
 }
+async function markPaymentReceived(id){
+  if(!confirm('இந்த Order-க்கான பணம் உண்மையாகப் பெறப்பட்டுவிட்டதா?')) return;
 
+  const {error}=await db.from('orders')
+    .update({payment_status:'paid'})
+    .eq('id',id);
+
+  if(error){
+    alert('Payment Update தோல்வி: '+error.message);
+    return;
+  }
+
+  alert('Payment Status Paid ஆக மாற்றப்பட்டது!');
+  await renderAdmin();
+}
 async function renderAdmin(){
 document.getElementById('priceEditor').innerHTML=products.map(p=>`<div class="row"><span>${safeText(p.name)}</span><input type="number" min="0" step=".5" data-price="${p.id}" value="${p.price}" aria-label="விலை"></div>`).join('');
 document.getElementById('productManager').innerHTML=products.map(p=>`<div class="admin-product">${p.photo?`<img class="product-photo" src="${p.photo}" alt="">`:'<div class="product-photo">🧺</div>'}<div><b>${safeText(p.name)}</b><div class="muted">${safeText(p.category)} · ${safeText(p.quantity)} · ${money(p.price)} · Stock ${p.stock}</div></div><div class="admin-actions"><button class="secondary" onclick="editProduct('${p.id}')">Edit</button><button class="secondary" onclick="deleteProduct('${p.id}')">Delete</button></div></div>`).join('');
@@ -809,7 +823,7 @@ return `<section class="panel">
 <b>Order #${safeText(o.id)} – ${safeText(o.customer_name||'Customer')}</b>
 <p>${safeText(o.phone||'')} · ${safeText(o.payment||'')} · ${money(o.total)}</p>
 <p><b>Payment Status:</b> ${safeText(o.payment_status||'pending')}</p>
-${o.payment==='BharatPe UPI' && o.payment_status!=='paid' ? `<button class="secondary" onclick="markPaymentReceived('${safeText(o.id)}')">Payment Received / Mark as Paid</button>` : ''}
+$['BharatPe UPI','COD'].includes(o.payment) && o.payment_status!=='paid'? `<button class="secondary" onclick="markPaymentReceived('${safeText(o.id)}')">Payment Received / Mark as Paid</button>` : ''}
 <p>${(o.items||[]).map(i=>safeText(i.name)+' × '+(i.qty||i.quantity||1)).join('<br>')}</p>
 <p style="white-space:pre-line">${safeText(o.address||'')}</p>
 ${m?`<a href="${m}" target="_blank">📍 Google Maps</a>`:''}
